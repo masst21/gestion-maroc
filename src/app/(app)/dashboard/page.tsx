@@ -9,7 +9,7 @@ import DailyWidget from '@/components/DailyWidget';
 import GlobalSearch from '@/components/GlobalSearch';
 
 export default async function DashboardPage() {
-  const lang = cookies().get('lang')?.value === 'ar' ? 'ar' : 'fr';
+  const lang = (await cookies()).get('lang')?.value === 'ar' ? 'ar' : 'fr';
   const tr = (fr: string, ar: string) => lang === 'ar' ? ar : fr;
   const userId = await sessionUserId();
   if (!userId) redirect('/login');

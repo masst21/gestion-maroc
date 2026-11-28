@@ -17,7 +17,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   });
   if (!user) redirect('/login');
 
-  const lang: Language = cookies().get('lang')?.value === 'ar' ? 'ar' : 'fr';
+  const lang: Language = (await cookies()).get('lang')?.value === 'ar' ? 'ar' : 'fr';
   const t = dictionaries[lang];
 
   const allNavItems = [

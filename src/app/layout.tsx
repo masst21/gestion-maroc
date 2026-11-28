@@ -19,13 +19,15 @@ export const metadata: Metadata = {
   description: "Logiciel de gestion pour le Maroc",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default async function RootLayout(
+  {
+    children,
+  }: Readonly<{
+    children: React.ReactNode;
+  }>
+) {
   // On lit la langue depuis les cookies
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
   const lang = cookieStore.get('lang')?.value || 'fr';
   const dir = lang === 'ar' ? 'rtl' : 'ltr';
 

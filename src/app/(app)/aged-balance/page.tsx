@@ -11,7 +11,7 @@ export default async function AgedBalancePage() {
   if (!id) redirect('/login');
   const user = await prisma.user.findFirst({ where: { id, isActive: true } });
   if (!user || !['admin', 'manager', 'accountant'].includes(user.role)) redirect('/dashboard');
-  const lang = cookies().get('lang')?.value === 'ar' ? 'ar' : 'fr';
+  const lang = (await cookies()).get('lang')?.value === 'ar' ? 'ar' : 'fr';
   const tr = (fr: string, ar: string) => lang === 'ar' ? ar : fr;
   const now = new Date();
   const day = (date: Date) => {

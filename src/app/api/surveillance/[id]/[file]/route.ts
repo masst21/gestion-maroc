@@ -4,7 +4,8 @@ export const runtime='nodejs';
 export const dynamic='force-dynamic';
 const headers={'Cache-Control':'private, no-store, max-age=0','X-Content-Type-Options':'nosniff','Cross-Origin-Resource-Policy':'same-origin','Referrer-Policy':'no-referrer'};
 const fail=(status:number)=>NextResponse.json({error:'VIDEO_UNAVAILABLE'},{status,headers});
-export async function GET(_req:Request,{params}:{params:{id:string;file:string}}){
+export async function GET(_req:Request, props:{params: Promise<{id:string;file:string}>}) {
+ const params = await props.params;
  if(!enabled())return fail(404);
  try{
   const user=await viewer();if(!user)return fail(403);

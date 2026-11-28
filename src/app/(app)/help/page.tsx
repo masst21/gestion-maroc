@@ -1,6 +1,6 @@
 import { cookies } from 'next/headers';
-export default function HelpPage() {
-  if (cookies().get('lang')?.value === 'ar') return (<div className="p-3 sm:p-6 max-w-4xl mx-auto space-y-5 bg-white rounded-xl shadow-sm border">
+export default async function HelpPage() {
+  if ((await cookies()).get('lang')?.value === 'ar') return (<div className="p-3 sm:p-6 max-w-4xl mx-auto space-y-5 bg-white rounded-xl shadow-sm border">
   <h1 className="text-2xl font-bold text-blue-900">📖 دليل الاستخدام</h1>
   <p className="text-gray-500">مرحباً بكم في برنامج إدارة المتجر «متجري».</p>
   <section><h2 className="font-bold text-lg">١. الإعداد الأولي</h2><p>من الإعدادات، أدخل اسم المتجر والعنوان والهاتف ورابط الشعار.</p></section>

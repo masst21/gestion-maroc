@@ -1,6 +1,6 @@
 import { cookies } from 'next/headers';
 import ClientsClient from './ClientsClient';
 
-export default function ClientsPage() {
-  return <ClientsClient lang={cookies().get('lang')?.value === 'ar' ? 'ar' : 'fr'} />;
+export default async function ClientsPage() {
+  return <ClientsClient lang={(await cookies()).get('lang')?.value === 'ar' ? 'ar' : 'fr'} />;
 }
