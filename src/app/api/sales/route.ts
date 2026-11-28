@@ -3,14 +3,15 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { cookies } from 'next/headers';
 
-export async function GET() {
+export async function GET(req:Request) {
   const userId = await sessionUserId();
   if (!userId) return NextResponse.json({error:'Unauthorized'},{status:401});
   const user = await prisma.user.findUnique({ where: { id: userId } });
-  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (!user || !user.isActive || !['admin','manager','cashier','accountant'].includes(user.role)) return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
+  const itemId=new URL(req.url).searchParams.get('id');
 
   const sales = await prisma.sale.findMany({
-    where: { storeId: user.storeId },
+    where: { storeId: user.storeId, ...(itemId?{id:itemId}:{}) },
     include: { client: { select: { id: true, name: true, phone: true, email: true, ice: true, creditLimit: true, balance: true } }, items: { include: { article: true } } },
     orderBy: { saleDate: 'desc' },
     take: 50,

@@ -93,6 +93,7 @@ jobs:
           done
           node tests/surveillance-api.test.mjs
           node tests/catalog-api.test.mjs
+          node tests/search-api.test.mjs
 
       - name: Prepare reviewable patch and audit reports
         if: always()
@@ -110,6 +111,47 @@ jobs:
         if: always()
         run: |
           status=0
-          npm audit --omit=dev --audit-level=high || status=1
-          npm audit --audit-level=high || status=1
+          npm audit --omit=dev --audit-level=moderate || status=1
+          npm audit --audit-level=moderate || status=1
           exit "$status"
+
+  windows-candidate:
+    needs: combined-tests
+    runs-on: windows-2025
+    timeout-minutes: 35
+    env:
+      DATABASE_URL: postgresql://build:build@127.0.0.1:5432/build
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: Mon-Magasin-Security-Upgrade-Review
+          path: upgrade-review
+      - name: Apply tested source patch
+        shell: bash
+        run: |
+          git apply --check upgrade-review/security-upgrade.patch
+          git apply upgrade-review/security-upgrade.patch
+      - run: npm ci
+      - run: npm audit --audit-level=moderate
+      - run: node tests/security-spreadsheet.test.cjs
+      - run: node tests/remote-url.test.cjs
+      - run: npm run build
+      - run: npx electron-builder --config electron/client-builder.yml --win --x64 --publish never
+      - name: Verify client package
+        shell: pwsh
+        run: |
+          $asar = Get-Item dist-client/win-unpacked/resources/app.asar
+          node tests/verify-client-package.cjs $asar.FullName
+          if ($LASTEXITCODE -ne 0) { throw 'Unsafe or incomplete package' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Mon-Magasin-Security-Client-Windows-Test
+          path: dist-client/*.exe
+          if-no-files-found: error

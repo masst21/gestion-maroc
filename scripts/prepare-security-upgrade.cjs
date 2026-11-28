@@ -16,6 +16,7 @@ p.devDependencies['@types/react']='19';
 p.devDependencies['@types/react-dom']='19';
 p.devDependencies.electron='45.5.0';
 p.devDependencies['electron-builder']='26.18.0';
+p.overrides={...p.overrides,'minimatch@>=7.0.0 <11.0.1':'11.0.1'};
 p.scripts.build=p.scripts.build.replace('next build','next build --webpack');
 fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n');
 console.log('Dependency migration prepared; unused packages removed only after source scan. Lockfile and compatibility checks required.');

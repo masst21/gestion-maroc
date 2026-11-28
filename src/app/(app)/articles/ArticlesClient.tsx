@@ -12,7 +12,7 @@ function formatMad(value: number): string {
   return new Intl.NumberFormat('fr-MA', { style: 'currency', currency: 'MAD' }).format(value);
 }
 
-export default function ArticlesClient({ lang }: { lang: 'fr' | 'ar' }) {
+export default function ArticlesClient({ lang,itemId }: { lang: 'fr' | 'ar'; itemId?:string }) {
   const tr = (fr: string, ar: string) => lang === 'ar' ? ar : fr;
   const [articles, setArticles] = useState<Article[]>([]);
   const [loading, setLoading] = useState(true);
@@ -137,6 +137,7 @@ export default function ArticlesClient({ lang }: { lang: 'fr' | 'ar' }) {
         </div>
       )}
 
+      {itemId&&<a className="block text-blue-700 underline mb-2" href="/articles">{tr('Tous les articles','جميع المنتجات')}</a>}
       <input aria-label={tr('Rechercher un article','البحث عن منتج')} placeholder={tr('Nom, référence ou code-barres','الاسم أو المرجع أو الباركود')} value={search} onChange={e=>setSearch(e.target.value)} className="w-full border rounded p-2 mb-3"/>
       <div className="store-table-scroll bg-white rounded-xl shadow-sm border overflow-x-auto" role="region" aria-label={lang === 'ar' ? "كتالوج المنتجات" : "Catalogue des articles"} tabIndex={0}>
         <table className="store-data-table w-full min-w-[480px] text-sm">
@@ -146,7 +147,7 @@ export default function ArticlesClient({ lang }: { lang: 'fr' | 'ar' }) {
           <tbody>
             {loading ? (
               <tr><td colSpan={6} className="p-6 text-center text-gray-500">{tr("Chargement...", "جار التحميل...")}</td></tr>
-            ) : articles.filter(a=>[a.name,a.reference,a.barcode].some(v=>v?.toLowerCase().includes(search.trim().toLowerCase()))).map(a => (
+            ) : articles.filter(a=>(!itemId||a.id===itemId)&&[a.name,a.reference,a.barcode].some(v=>v?.toLowerCase().includes(search.trim().toLowerCase()))).map(a => (
               <tr key={a.id} className="border-t hover:bg-gray-50 text-gray-900 items-center">
                 <td className="p-3">
                   {a.imageUrl ? (
