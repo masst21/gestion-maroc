@@ -1,0 +1,14 @@
+{
+  "root": "/chemin/prive/video",
+  "cameras": [
+    {
+      "id": "entree",
+      "name": "Entrée",
+      "storeId": "ID_MAGASIN_A_CONFIGURER",
+      "roles": [
+        "admin"
+      ],
+      "rtsp": "rtsp://UTILISATEUR:MOT_DE_PASSE@CAMERA_LOCALE/FLUX"
+    }
+  ]
+}

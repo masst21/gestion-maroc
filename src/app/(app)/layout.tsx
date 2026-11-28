@@ -1,3 +1,4 @@
+import { enabled as videoEnabled } from '@/lib/surveillance';
 import { sessionUserId } from '@/lib/session';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
@@ -39,6 +40,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     { href: '/help', label: t.help, icon: '❓', roles: ['admin', 'manager', 'cashier', 'accountant'] },
   ];
 
+  if(videoEnabled())allNavItems.push({href:'/surveillance',label:lang==='ar'?'المراقبة بالفيديو':'Vidéosurveillance',icon:'📹',roles:['admin','manager']});
   const navItems = allNavItems.filter(item => item.roles.includes(user.role));
 
   return (
