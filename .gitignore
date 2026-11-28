@@ -5,3 +5,6 @@ release
 dist
 
 /public/ocr/
+
+/public/video/
+**/cameras.private.json
