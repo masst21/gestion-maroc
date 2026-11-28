@@ -1,7 +1,7 @@
-name: Multi-PC distribution candidates
+name: Integrated multipost and video candidates
 on:
   push:
-    branches: [feature/multi-pc-server-install]
+    branches: [feature/integrated-surveillance-installers]
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,11 +25,11 @@ jobs:
           $installer = Get-ChildItem dist-client/*.exe | Select-Object -First 1
           if (!$installer) { throw 'Installer missing' }
           $asar = Get-ChildItem dist-client/win-unpacked/resources/app.asar
-          node -e "const a=require('@electron/asar');const l=a.listPackage(process.argv[1]);if(!l.some(x=>x.endsWith('electron/remote/main.cjs'))||l.some(x=>x.match(/(^|[\\\\/])\.env($|\.)/)||x.includes('prisma/dev.db')))process.exit(1)" $asar.FullName
+          node tests/verify-client-package.cjs $asar.FullName
           if ($LASTEXITCODE -ne 0) { throw 'Unsafe or incomplete client package' }
       - uses: actions/upload-artifact@v4
         with:
-          name: Mon-Magasin-Client-Windows-Candidate
+          name: Mon-Magasin-Client-Windows-Video-Candidate
           path: dist-client/*.exe
           if-no-files-found: error
   server:
@@ -65,7 +65,11 @@ jobs:
           node -e "require('./candidate/app/node_modules/bcryptjs')"
           if ($LASTEXITCODE -ne 0) { throw 'Bootstrap dependency missing' }
           Copy-Item deployment/start-server.cjs,deployment/config.cjs,deployment/setup-server.cjs,deployment/schema-checks.sql,deployment/server.env.example,docs/multi-pc-server.md candidate/
-          Copy-Item deployment/windows,deployment/linux candidate/ -Recurse
+          Copy-Item deployment/windows,deployment/linux,deployment/video candidate/ -Recurse
+          Copy-Item docs/surveillance.md candidate/
+          if (!(Test-Path candidate/app/public/video/hls.min.js)) { throw 'Missing HLS player' }
+          node --check candidate/video/relay.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'Invalid video relay' }
           New-Item -ItemType Directory -Path candidate/runtime -Force | Out-Null
           $node = (Get-Command node).Source
           Copy-Item $node candidate/runtime/
@@ -77,7 +81,7 @@ jobs:
           if ($IsWindows) {
             $tokens = $null; $errors = $null
             [System.Management.Automation.Language.Parser]::ParseFile((Join-Path (Get-Location) 'candidate/windows/Install-Server.ps1'),[ref]$tokens,[ref]$errors) | Out-Null
-            if ($errors.Count) { throw 'Invalid PowerShell installer' }
+            if ($errors.Count) { $errors | Format-List Message,Extent; throw 'Invalid PowerShell installer' }
           }
           node --check candidate/setup-server.cjs
           if ($LASTEXITCODE -ne 0) { throw 'Invalid setup' }
@@ -85,14 +89,14 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Invalid configuration parser' }
           npx prisma migrate diff --from-empty --to-schema-datamodel prisma/schema.prisma --script --output candidate/schema-fresh.sql
           if ($LASTEXITCODE -ne 0) { throw 'Schema generation failed' }
-          $secretFiles = Get-ChildItem candidate -Recurse -Force -File | Where-Object { $_.Name -match '^\.env($|\.)' }
+          $secretFiles = Get-ChildItem candidate -Recurse -Force -File | Where-Object { $_.Name -match '^\.env($|\.)|^cameras\.private\.json$' }
           if ($secretFiles) { throw 'Environment file unexpectedly packaged' }
           if (!(Test-Path candidate/app/server.js)) { throw 'Missing server' }
           node --check candidate/start-server.cjs
           if ($LASTEXITCODE -ne 0) { throw 'Invalid launcher' }
       - uses: actions/upload-artifact@v4
         with:
-          name: Mon-Magasin-Server-${{ matrix.os }}-Candidate
+          name: Mon-Magasin-Video-Server-${{ matrix.os }}-Candidate
           path: candidate/
           include-hidden-files: true
           if-no-files-found: error
@@ -120,9 +124,11 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
-          name: Mon-Magasin-Server-ubuntu-24.04-Candidate
+          name: Mon-Magasin-Video-Server-ubuntu-24.04-Candidate
           path: candidate
-      - name: Test fresh setup, refuse duplicate, restore and exercise two sessions
+      - name: Install synthetic video generator
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Test fresh setup, refuse duplicate, restore, two sessions and video
         shell: bash
         run: |
           chmod +x candidate/runtime/node

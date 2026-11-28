@@ -23,3 +23,6 @@ Conserver les anciens binaires et le fichier de configuration séparément, sauv
 - Le mode new nécessite une base PostgreSQL dédiée réellement vide. Le mot de passe administrateur est demandé et masqué. Aucun compte de démonstration.
 - Si une installation échoue, les dossiers protégés peuvent subsister. Ne pas les supprimer aveuglément ; inspecter le statut de la base, du service et de la configuration avant reprise. L'installation de mise à jour in situ reste à finaliser.
 - Les archives sont des candidats non signés. Le test CI utilise une base locale fictive, sauvegarde pg_dump et restauration sur une seconde base, puis deux connexions indépendantes au serveur restauré.
+
+## Module vidéo facultatif
+Le package serveur inclut video/relay.cjs, video/cameras.example.json, surveillance.md et le lecteur HLS local. FFmpeg (libx264) doit être installé séparément. Le client Windows n'embarque aucun flux ni mot de passe. Le menu Vidéosurveillance n'apparaît que si MON_MAGASIN_VIDEO_ENABLED=true dans le fichier server.env privé et pour les rôles autorisés. Redémarrer le serveur après configuration. Lancer le relais local sous un compte dédié ; aucun démarrage automatique du relais n'est configuré. Les tests CI utilisent des images synthétiques, pas les caméras réelles.
