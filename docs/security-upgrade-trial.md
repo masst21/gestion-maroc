@@ -1,0 +1,5 @@
+# Remédiation des dépendances — essai isolé
+
+Base : dc590a4 (PR 13). Audit 46188833145 : quatre alertes production, 21 au total. Versions proposées par npm audit : Next 16.4.6, Electron 45.5.0, Electron Builder 26.18.0, Nodemailer 10.6.1. SheetJS 0.20.3 provenant du CDN officiel (https://docs.sheetjs.com/docs/getting-started/installation/nodejs/), sans suppression des alertes. React 19 est nécessaire au nouveau framework. Les versions résolues et empreintes seront dans le lockfile généré. Les API cookies/headers de session sont rendues asynchrones ; le codemod officiel traite les autres usages dans le checkout jetable. Ne pas contourner les conflits de dépendances ou le contrôle TypeScript.
+
+Le workflow produit un patch et des audits examinables, sans publier ni pousser les modifications générées. Régression sur base PostgreSQL de test seulement. Après succès, examiner le patch, intégrer le lockfile et le code, relancer toutes les compilations Windows/Linux, les audits et les tests réels. Aucun changement de production ou de PR 13 dans cette expérience. La version d'essai n'est pas un installateur publiable.

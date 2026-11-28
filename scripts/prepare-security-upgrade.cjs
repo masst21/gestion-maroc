@@ -1,0 +1,21 @@
+// Run only on a disposable checkout. Do not publish or commit automatically.
+const fs=require('node:fs');
+const {execFileSync}=require('node:child_process');
+if(process.env.CI!=='true'||process.env.GITHUB_REF_NAME!=='feature/store-security-upgrade')throw Error('Isolated CI branch required');
+const p=JSON.parse(fs.readFileSync('package.json','utf8'));
+const refs=execFileSync('git',['ls-files','-z'],{encoding:'utf8'}).split('\0').filter(f=>/^(src\/|electron\/|scripts\/|tests\/)/.test(f)&&/\.(?:js|jsx|ts|tsx|cjs|mjs)$/.test(f)&&f!=='scripts/prepare-security-upgrade.cjs');
+const uses=packageName=>refs.some(f=>fs.readFileSync(f,'utf8').includes(packageName));
+if(!uses('next-auth'))delete p.dependencies['next-auth'];
+if(!uses('nodemailer'))delete p.dependencies.nodemailer;
+else p.dependencies.nodemailer='10.6.1';
+p.dependencies.next='16.4.6';
+p.dependencies.react='19';
+p.dependencies['react-dom']='19';
+p.dependencies.xlsx='https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz';
+p.devDependencies['@types/react']='19';
+p.devDependencies['@types/react-dom']='19';
+p.devDependencies.electron='45.5.0';
+p.devDependencies['electron-builder']='26.18.0';
+p.scripts.build=p.scripts.build.replace('next build','next build --webpack');
+fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n');
+console.log('Dependency migration prepared; unused packages removed only after source scan. Lockfile and compatibility checks required.');
