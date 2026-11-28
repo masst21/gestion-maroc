@@ -9,3 +9,6 @@ La mire Windows confirme le rendu synthétique seulement. Le pilote ne modifie p
 5. Valider démarrage automatique, restauration, dépendances de sécurité, signature des installateurs et fonctions commerciales avant publication. Conserver binaires/configuration précédents. Respecter la confidentialité des personnes filmées.
 
 Limites : pas de gestion graphique, ONVIF automatique, PTZ, archives, relais automatique au démarrage, signature ni validation matérielle réelle. Serveur Windows livré en archive avec installateur PowerShell. Aucun déploiement réel automatique.
+
+## Contrôle bloquant avant publication
+Les compilations du commit 7b1d1cb ont réussi, mais npm ci signale 21 vulnérabilités (2 critiques, 15 élevées, 4 modérées). Le workflow Store release dependency security gate vérifie les dépendances de production et de compilation ; aucune publication avant correction et nouvelle validation. Ce contrôle CI ne configure pas les règles de protection GitHub. Le nouveau test de reconnexion simule une interruption FFmpeg sans contacter de caméra ; il ne remplace pas les tests physiques.

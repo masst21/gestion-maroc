@@ -53,7 +53,7 @@ jobs:
           npx tsx tests/client-identity.test.ts
           node --check electron/main.js
           node --check deployment/video/relay.cjs
-          node --test tests/video-relay-config.test.cjs
+          node --test tests/video-relay-config.test.cjs tests/video-relay-reconnect.test.cjs
           if git grep -n -E "cookies\(\)\.get\(['\"]gm_session['\"]\)" -- 'src/**/*.ts' 'src/**/*.tsx' ':!src/**/*.backup'; then exit 1; fi
       - run: npm run build
       - name: Install synthetic media test tool
