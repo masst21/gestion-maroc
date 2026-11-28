@@ -12,7 +12,7 @@ export async function POST(req:Request){
  if(!user)return json({error:'FORBIDDEN'},403);
  const b=await req.json().catch(()=>null);
  if(typeof b?.q!=='string'||b.q.length>100||b.q.trim().length<2||typeof b.category!=='string'||(b.category!=='all'&&!Object.prototype.hasOwnProperty.call(roles,b.category)))return json({error:'INVALID'},400);
- const q=b.q.trim(), storeId=user.storeId;
+ const q: string=b.q.trim(), storeId=user.storeId;
  const contains={contains:q.replace(/[\\%_]/g,c=>'\\'+c),mode:Prisma.QueryMode.insensitive};
  const allowed=(k:keyof typeof roles)=>roles[k].includes(user.role)&&(b.category==='all'||b.category===k);
  const [articles,clients,suppliers,sales,quotes]=await Promise.all([
