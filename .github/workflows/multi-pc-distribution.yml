@@ -89,7 +89,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Invalid configuration parser' }
           npx prisma migrate diff --from-empty --to-schema-datamodel prisma/schema.prisma --script --output candidate/schema-fresh.sql
           if ($LASTEXITCODE -ne 0) { throw 'Schema generation failed' }
-          $secretFiles = Get-ChildItem candidate -Recurse -Force -File | Where-Object { $_.Name -match '^\.env($|\.)|^cameras\.private\.json }
+          $secretFiles = Get-ChildItem candidate -Recurse -Force -File | Where-Object { $_.Name -match '^\.env($|\.)|^cameras\.private\.json$' }
           if ($secretFiles) { throw 'Environment file unexpectedly packaged' }
           if (!(Test-Path candidate/app/server.js)) { throw 'Missing server' }
           node --check candidate/start-server.cjs
@@ -129,48 +129,6 @@ jobs:
       - name: Install synthetic video generator
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Test fresh setup, refuse duplicate, restore, two sessions and video
-        shell: bash
-        run: |
-          chmod +x candidate/runtime/node
-          bash tests/installer-integration.sh
- }
-          if ($secretFiles) { throw 'Environment file unexpectedly packaged' }
-          if (!(Test-Path candidate/app/server.js)) { throw 'Missing server' }
-          node --check candidate/start-server.cjs
-          if ($LASTEXITCODE -ne 0) { throw 'Invalid launcher' }
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Mon-Magasin-Video-Server-${{ matrix.os }}-Candidate
-          path: candidate/
-          include-hidden-files: true
-          if-no-files-found: error
-
-  fresh-install-restore:
-    runs-on: ubuntu-24.04
-    needs: server
-    timeout-minutes: 15
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_USER: installer_test
-          POSTGRES_PASSWORD: test_only_password
-          POSTGRES_DB: install_test
-        ports: ['5432:5432']
-        options: >-
-          --health-cmd "pg_isready -U installer_test -d install_test"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 12
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@v4
-        with:
-          name: Mon-Magasin-Video-Server-ubuntu-24.04-Candidate
-          path: candidate
-      - name: Test fresh setup, refuse duplicate, restore and exercise two sessions
         shell: bash
         run: |
           chmod +x candidate/runtime/node
