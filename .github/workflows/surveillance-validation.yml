@@ -1,7 +1,7 @@
 name: Multibrand surveillance isolated validation
 on:
   push:
-    branches: [feature/surveillance-multimarque]
+    branches: [feature/surveillance-multimarque, feature/integrated-surveillance-installers]
   workflow_dispatch:
 permissions:
   contents: read

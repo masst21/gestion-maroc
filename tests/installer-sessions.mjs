@@ -18,3 +18,15 @@ assert.equal((await req('/api/logout',one,'POST')).status,200);
 assert.equal((await req('/api/articles',one)).status,401);
 assert.equal((await req('/api/articles',two)).status,200);
 console.log('Two independent sessions on restored database: passed');
+
+const page=await req('/surveillance',two);
+assert.equal(page.status,200);
+assert.match(await page.text(),/Synthetic camera/);
+const playlist=await req('/api/surveillance/test-camera/index.m3u8',two);
+assert.equal(playlist.status,200);
+assert.match(playlist.headers.get('cache-control'),/no-store/);
+const segment=(await playlist.text()).split(/\r?\n/).find(s=>/^seg-\d+\.ts$/.test(s));assert.ok(segment);
+assert.equal((await req('/api/surveillance/test-camera/'+segment,two)).status,200);
+assert.equal((await req('/api/surveillance/test-camera/index.m3u8',one)).status,403);
+const asset=await fetch(base+'/video/hls.min.js');assert.equal(asset.status,200);
+console.log('Video module in installed server: menu page, HLS asset, authenticated media and revoked session passed');

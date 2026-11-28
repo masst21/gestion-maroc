@@ -16,6 +16,9 @@ function config(file){
  if((u.searchParams.get('schema')||'public')!=='public')throw Error('Seul le schéma public est pris en charge.');
  const pg={PGHOST:host,PGPORT:u.port||'5432',PGDATABASE:db,PGUSER:decodeURIComponent(u.username),PGPASSWORD:decodeURIComponent(u.password),PGSSLMODE:ssl,PGCONNECT_TIMEOUT:'10'};
  if(u.searchParams.has('sslrootcert'))pg.PGSSLROOTCERT=u.searchParams.get('sslrootcert');
- return {databaseUrl:v.DATABASE_URL,port,weather:v.DASHBOARD_MET_TERMS_ACCEPTED==='true'?'true':'false',pg,identity:host+':'+pg.PGPORT+'/'+db};
+ const videoEnabled=v.MON_MAGASIN_VIDEO_ENABLED==='true';
+ const videoConfig=v.MON_MAGASIN_VIDEO_CONFIG||'';
+ if(videoEnabled&&(!path.isAbsolute(videoConfig)||!fs.statSync(videoConfig).isFile()))throw Error('Configuration video privee introuvable.');
+ return {videoEnabled:videoEnabled?'true':'false',videoConfig:videoEnabled?videoConfig:'',databaseUrl:v.DATABASE_URL,port,weather:v.DASHBOARD_MET_TERMS_ACCEPTED==='true'?'true':'false',pg,identity:host+':'+pg.PGPORT+'/'+db};
 }
 module.exports={config};
