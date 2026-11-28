@@ -3,14 +3,14 @@ import { useEffect, useState } from 'react';
 import { formatMad } from '@/lib/utils';
 import { QRCodeSVG } from 'qrcode.react';
 
-export default function SalesClient({ lang }: { lang: 'fr' | 'ar' }) {
+export default function SalesClient({ lang,itemId }: { lang: 'fr' | 'ar'; itemId?:string }) {
   const tr = (fr: string, ar: string) => lang === 'ar' ? ar : fr;
   const [sales, setSales] = useState<any[]>([]);
   const [selectedSale, setSelectedSale] = useState<any>(null);
 
   useEffect(() => {
-    fetch('/api/sales').then(r => r.json()).then(setSales);
-  }, []);
+    fetch('/api/sales'+(itemId?'?id='+encodeURIComponent(itemId):'')).then(r=>r.ok?r.json():[]).then(data=>{setSales(data);if(itemId)setSelectedSale(data[0]||null);});
+  }, [itemId]);
 
   return (
     <div className="min-w-0 p-2 sm:p-4 max-w-6xl mx-auto">
