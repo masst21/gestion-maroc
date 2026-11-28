@@ -5,13 +5,13 @@ type Camera={id:string;name:string};
 type HlsInstance={loadSource:(url:string)=>void;attachMedia:(video:HTMLVideoElement)=>void;on:(event:string,cb:(e:unknown,d:{fatal?:boolean})=>void)=>void;destroy:()=>void};
 type HlsClass={new(config?:Record<string,unknown>):HlsInstance;isSupported:()=>boolean;Events:{ERROR:string}};
 function Player({camera,ready,ar}:{camera:Camera;ready:boolean;ar:boolean}){
- const ref=useRef<HTMLVideoElement>(null),[error,setError]=useState(false);
+ const ref=useRef<HTMLVideoElement>(null),[error,setError]=useState(false),[attempt,setAttempt]=useState(0);
  useEffect(()=>{
   const video=ref.current;if(!video)return;
   setError(false);
   const src='/api/surveillance/'+encodeURIComponent(camera.id)+'/index.m3u8';
-  let hls:HlsInstance|undefined;
-  const failed=()=>setError(true);
+  let hls:HlsInstance|undefined,timer:ReturnType<typeof setTimeout>|undefined,active=true;
+  const failed=()=>{if(!active)return;setError(true);if(!timer)timer=setTimeout(()=>{if(active)setAttempt(n=>n+1);},10000);};
   video.addEventListener('error',failed);
   if(video.canPlayType('application/vnd.apple.mpegurl'))video.src=src;
   else if(ready){
@@ -19,9 +19,9 @@ function Player({camera,ready,ar}:{camera:Camera;ready:boolean;ar:boolean}){
    if(Hls?.isSupported()){hls=new Hls({enableWorker:false,maxBufferLength:8,backBufferLength:0});hls.on(Hls.Events.ERROR,(_e,d)=>{if(d.fatal)failed();});hls.loadSource(src);hls.attachMedia(video);}
    else failed();
   }
-  return ()=>{hls?.destroy();video.removeEventListener('error',failed);video.pause();video.removeAttribute('src');video.load();};
- },[camera.id,ready]);
- return <section className="overflow-hidden rounded-lg bg-slate-900 text-white"><h2 className="p-3 font-semibold">{camera.name}</h2><video ref={ref} muted autoPlay controls playsInline preload="none" className="aspect-video w-full bg-black" aria-label={camera.name}/>{error&&<p role="status" className="p-3 text-sm">{ar?'البث غير متاح. أوقف البث وأعد المحاولة.':'Flux indisponible. Arrêtez puis relancez la lecture.'}</p>}</section>;
+  return ()=>{active=false;clearTimeout(timer);hls?.destroy();video.removeEventListener('error',failed);video.pause();video.removeAttribute('src');video.load();};
+ },[camera.id,ready,attempt]);
+ return <section className="overflow-hidden rounded-lg bg-slate-900 text-white"><h2 className="p-3 font-semibold">{camera.name}</h2><video ref={ref} muted autoPlay controls playsInline preload="none" className="aspect-video w-full bg-black" aria-label={camera.name}/>{error&&<p role="status" className="p-3 text-sm">{ar?'البث غير متاح. أوقف البث وأعد المحاولة.':'Flux indisponible. Arrêtez puis relancez la lecture.'} <button type="button" className="ml-2 rounded border px-2 py-1" onClick={()=>setAttempt(n=>n+1)}>{ar?'إعادة المحاولة':'Réessayer'}</button></p>}</section>;
 }
 export default function SurveillanceClient({cameras,lang}:{cameras:Camera[];lang:'fr'|'ar'}){
  const ar=lang==='ar',tr=(fr:string,a:string)=>ar?a:fr;

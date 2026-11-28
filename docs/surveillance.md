@@ -10,3 +10,6 @@ Configurer le processus serveur MON_MAGASIN_VIDEO_ENABLED=true et MON_MAGASIN_VI
 Tests CI sur flux synthétiques seulement. L'installation physique, les tests de chaque marque, les performances à 4 flux et iPhone/Windows restent nécessaires. La découverte ONVIF, l'audit détaillé, la gestion graphique de caméras, le PTZ et les enregistrements sont des évolutions séparées. Respecter la vie privée, informer les personnes concernées et appliquer les règles locales relatives à la vidéosurveillance.
 
 Pour les paquets serveur, le relais se trouve dans video/relay.cjs. Les paramètres MON_MAGASIN_VIDEO_ENABLED et MON_MAGASIN_VIDEO_CONFIG se configurent dans server.env privé, pas dans le client Windows. Le module est désactivé par défaut.
+
+## Pilote magasin réel
+Contrôle hors réseau : `node video/relay.cjs CHEMIN_ABSOLU_CONFIG --check`. Ne crée aucun fichier et ne contacte aucune caméra. Le relais réessaie après sortie de FFmpeg avec délai progressif 2 à 60 secondes ; le lecteur réessaie après erreur fatale toutes les dix secondes. Répertoire privé neuf et exclusif obligatoire au démarrage, aucun fichier inattendu autorisé. Après arrêt brutal préparer un nouveau répertoire. La configuration reste manuelle côté serveur, sans découverte automatique.

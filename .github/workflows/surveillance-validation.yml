@@ -1,7 +1,7 @@
 name: Multibrand surveillance isolated validation
 on:
   push:
-    branches: [feature/surveillance-multimarque, feature/integrated-surveillance-installers]
+    branches: [feature/surveillance-multimarque, feature/integrated-surveillance-installers, feature/store-video-pilot]
   workflow_dispatch:
 permissions:
   contents: read
@@ -52,6 +52,8 @@ jobs:
           npx tsx tests/dashboard-daily.test.ts
           npx tsx tests/client-identity.test.ts
           node --check electron/main.js
+          node --check deployment/video/relay.cjs
+          node --test tests/video-relay-config.test.cjs
           if git grep -n -E "cookies\(\)\.get\(['\"]gm_session['\"]\)" -- 'src/**/*.ts' 'src/**/*.tsx' ':!src/**/*.backup'; then exit 1; fi
       - run: npm run build
       - name: Install synthetic media test tool
