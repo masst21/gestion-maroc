@@ -1,0 +1,16 @@
+MON MAGASIN - DEMONSTRATION ISOLEE / VIDEOSURVEILLANCE
+
+Prerequis : Docker Desktop pour Windows, moteur Linux actif, virtualisation WSL 2 et connexion Internet pour la construction initiale.
+1. Extraire toute l'archive dans un nouveau dossier.
+2. Double-cliquer sur Demarrer-DEMO.cmd.
+3. Noter les identifiants de demonstration generes dans la console.
+4. Se connecter a http://127.0.0.1:3310 et ouvrir Videosurveillance.
+5. Cliquer sur Camera de demonstration - image synthetique.
+6. Pour terminer, cliquer sur Arreter-DEMO.cmd.
+
+Aucune connexion a Neon, Vercel, votre application existante ou vos cameras physiques.
+La base PostgreSQL est creee dans le conteneur, aucun volume ou dossier de production monte.
+Le port est publie seulement sur 127.0.0.1. Cette demonstration ne permet donc pas l'acces depuis un iPhone distant.
+Les donnees de test sont effacees quand le conteneur --rm est arrete.
+Ne pas utiliser ce package de demonstration en production. Le flux est une mire synthetique, pas une vraie camera.
+Si le port 3310 est occupe, ne pas arreter votre autre application : demander une adaptation du port.

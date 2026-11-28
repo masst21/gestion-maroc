@@ -1,0 +1,42 @@
+name: Isolated surveillance demonstration
+on:
+  push:
+    branches: [feature/surveillance-local-demo]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  demo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: Mon-Magasin-Video-Server-ubuntu-24.04-Candidate
+          run-id: 46167042189
+          github-token: ${{ github.token }}
+          path: demo/candidate
+      - name: Assemble and test isolated demonstration
+        run: |
+          cp -a deployment/demo/. demo/
+          docker build -t monmagasin-video-demo:905a629 demo
+          docker run --rm -d --init --name monmagasin-video-demo -p 127.0.0.1:3310:3310 monmagasin-video-demo:905a629
+          node tests/demo-container.mjs
+      - name: Stop isolated container
+        if: always()
+        run: |
+          docker logs monmagasin-video-demo 2>/dev/null || true
+          docker stop monmagasin-video-demo || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Mon-Magasin-DEMO-Video-Windows
+          path: demo/
+          include-hidden-files: true
+          if-no-files-found: error
