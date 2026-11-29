@@ -38,7 +38,7 @@ export default function ClientsClient({ lang }: { lang: 'fr' | 'ar' }) {
           <tbody>
                        {clients.map(c => (
               <tr key={c.id} className="border-t">
-                <td className="p-3 font-medium">{c.name}</td>
+                <td className="p-3 font-medium"><a className="text-blue-800 font-bold underline" href={`/clients/${encodeURIComponent(c.id)}`}>{c.name}</a></td>
                 <td className="p-3">{c.phone}</td>
                 <td className={`p-3 text-end font-semibold ${c.balance > 0 ? 'text-red-600' : ''}`}>{formatMad(c.balance)}</td>
                 <td className="p-3 text-end text-gray-500">{formatMad(c.creditLimit)}</td>

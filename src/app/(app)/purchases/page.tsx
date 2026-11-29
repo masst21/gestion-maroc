@@ -138,6 +138,10 @@ export default function PurchasesPage() {
         </div>
       </div>
 
+      <section className="bg-white rounded-xl border p-4 space-y-2">
+        <h2 className="font-semibold">{lang === 'ar' ? 'دليل الموردين' : 'Répertoire des fournisseurs'}</h2>
+        <div className="flex flex-wrap gap-2">{suppliers.map(s => <a key={s.id} className="text-blue-800 font-bold underline border rounded p-2" href={`/purchases/suppliers/${encodeURIComponent(s.id)}`}>{s.name}</a>)}</div>
+      </section>
       {/* Historique des Achats */}
       <div>
         <h2 className="font-semibold mb-3">{t.history}</h2>
@@ -155,7 +159,7 @@ export default function PurchasesPage() {
               {purchases.map(p => (
                 <tr key={p.id} className="border-t hover:bg-gray-50 text-gray-900">
                   <td className="p-3 text-xs">{new Date(p.createdAt).toLocaleDateString('fr-MA')}</td>
-                  <td className="p-3 font-medium">{p.supplier?.name || '-'}</td>
+                  <td className="p-3 font-medium">{p.supplier?.id ? <a className="text-blue-800 font-bold underline" href={`/purchases/suppliers/${encodeURIComponent(p.supplier.id)}`}>{p.supplier.name}</a> : '-'}</td>
                   <td className="p-3 text-xs">
                     {p.items.map((i: any) => `${i.quantity}x ${i.article?.name || '-'}`).join(', ')}
                   </td>

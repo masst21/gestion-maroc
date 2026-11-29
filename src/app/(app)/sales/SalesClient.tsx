@@ -33,7 +33,7 @@ export default function SalesClient({ lang }: { lang: 'fr' | 'ar' }) {
               <tr key={sale.id} className="border-t hover:bg-gray-50">
                 <td className="p-3 font-mono text-xs">{sale.invoiceNo}</td>
                 <td className="p-3 text-xs">{new Date(sale.saleDate).toLocaleString('fr-MA')}</td>
-                <td className="p-3">{sale.client?.name || tr("Client de passage", "عميل عابر")}</td>
+                <td className="p-3">{sale.client?.id ? <a className="text-blue-800 font-bold underline" href={`/clients/${encodeURIComponent(sale.client.id)}`}>{sale.client.name}</a> : tr("Client de passage", "عميل عابر")}</td>
                 <td className="p-3 text-xs">
                   <span className="px-2 py-0.5 rounded bg-gray-100 text-gray-700">
                     {sale.paymentMethod === 'card' ? tr("💳 TPE", "💳 بطاقة بنكية") : sale.paymentMethod === 'bank' ? tr("🏦 Virement", "🏦 تحويل بنكي") : tr("💵 Espèces", "💵 نقداً")}
