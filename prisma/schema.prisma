@@ -110,6 +110,7 @@ paymentMethod String   @default("cash") // NOUVEAU : cash, card, bank
   store  Store      @relation(fields: [storeId], references: [id])
   client Client?    @relation(fields: [clientId], references: [id])
   items  SaleItem[]
+  paymentFx SalePaymentFx?
 }
 
 model SaleItem {
@@ -301,4 +302,14 @@ model AuthSession {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   @@index([userId])
   @@index([expiresAt])
+}
+
+model SalePaymentFx {
+  saleId String @id
+  currency String
+  foreignAmount Decimal @db.Decimal(18,4)
+  rate Decimal @db.Decimal(20,10)
+  rateDate DateTime @db.Date
+  tenderedMad Decimal @db.Decimal(18,2)
+  sale Sale @relation(fields:[saleId],references:[id],onDelete:Restrict)
 }

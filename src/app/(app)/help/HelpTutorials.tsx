@@ -234,8 +234,8 @@ const tutorials:Tutorial[]=[
       "اختر العملة في المحول وأدخل المبلغ للحصول على ما يعادله بالدرهم.",
       "استخدم تحديث عند الحاجة. في حال الفشل تحقق من تاريخ آخر أسعار معروضة."
     ],
-    "noteFr": "Le cours de référence peut différer du cours réellement appliqué par votre banque. Le convertisseur n’est pas un paiement automatique.",
-    "noteAr": "قد يختلف السعر المرجعي عن السعر الفعلي للبنك. المحول ليس عملية دفع تلقائية."
+    "noteFr": "Le cours de référence peut différer du cours réellement appliqué par votre banque. Au point de vente, choisissez la devise de paiement et saisissez le montant reçu : l’équivalent MAD est calculé. L’enregistrement en devise nécessite la mise à niveau de la base ; aucun débit bancaire n’est déclenché.",
+    "noteAr": "قد يختلف السعر المرجعي عن سعر البنك الفعلي. في نقطة البيع اختر عملة الدفع وأدخل المبلغ المستلم لحساب المقابل بالدرهم. يتطلب حفظ الدفع بالعملة تحديث قاعدة البيانات؛ لا يتم خصم أي مبلغ بنكي."
   },
   {
     "id": "users",

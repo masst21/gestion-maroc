@@ -15,6 +15,12 @@ export default function PosPage() {
   const [search, setSearch] = useState('');
   const [clientId, setClientId] = useState('');
   const [paidAmount, setPaidAmount] = useState<number | ''>('');
+  const [currency,setCurrency]=useState('MAD');
+  const [rates,setRates]=useState<{code:string;rate:number;date:string}[]>([]);
+  const [foreignAmount,setForeignAmount]=useState('');
+  const [ratesError,setRatesError]=useState(false);
+  async function loadRates(){setRatesError(false);try{const r=await fetch('/api/currencies/reference',{cache:'no-store'});if(!r.ok)throw Error();const d=await r.json();if(!Array.isArray(d.rates))throw Error();setRates(d.rates.filter((v:any)=>typeof v.code==='string'&&Number.isFinite(v.rate)&&v.rate>0&&typeof v.date==='string'));}catch{setRatesError(true);setRates([]);}}
+  useEffect(()=>{void loadRates();},[]);
   const [paymentMethod, setPaymentMethod] = useState('cash');
   const [loading, setLoading] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
@@ -71,11 +77,15 @@ export default function PosPage() {
   const totalHt = cart.reduce((sum, item) => sum + (item.salePriceHt * item.quantity), 0);
   const totalVat = cart.reduce((sum, item) => sum + ((item.salePriceHt * (item.vatRate / 100)) * item.quantity), 0);
   const totalTtc = totalHt + totalVat;
-  const numericPaid = paidAmount === '' ? totalTtc : Number(paidAmount);
-  const changeToReturn = numericPaid > totalTtc ? numericPaid - totalTtc : 0;
+  const selectedRate=rates.find(r=>r.code===currency);
+  const roundedTotal=Math.round((totalTtc+Number.EPSILON)*100)/100;
+  const amountValid=currency==='MAD'?(paidAmount===''||Number.isFinite(paidAmount)&&paidAmount>=0):!!selectedRate&&/^\d{1,10}(\.\d{1,4})?$/.test(foreignAmount.replace(',','.'))&&Number(foreignAmount.replace(',','.'))>0;
+  const numericPaid=currency==='MAD'?(paidAmount===''?roundedTotal:Number(paidAmount)):selectedRate&&amountValid?Math.round(Number(foreignAmount.replace(',','.'))*Number(selectedRate.rate.toFixed(10))*100)/100:0;
+  const changeToReturn=Math.max(0,Math.round((numericPaid-roundedTotal)*100)/100);
+  const due=Math.max(0,Math.round((roundedTotal-numericPaid)*100)/100);
 
   async function handleCheckout() {
-    if (cart.length === 0 || loading) return;
+    if (cart.length === 0 || loading || !amountValid || (due>0&&!clientId) || (currency!=='MAD'&&paymentMethod!=='cash'&&changeToReturn>0)) return;
     setLoading(true); setSuccessMessage(''); setErrorMessage('');
 
     try {
@@ -87,20 +97,23 @@ export default function PosPage() {
             articleId: item.id, quantity: item.quantity, salePriceHt: item.salePriceHt, vatRate: item.vatRate,
             lineTotalHt: item.salePriceHt * item.quantity, lineTotalTtc: (item.salePriceHt * (1 + item.vatRate / 100)) * item.quantity
           })),
-          totalHt, totalVat, totalTtc, clientId: clientId || null, paidAmount: numericPaid, paymentMethod: paymentMethod,
+          totalHt, totalVat, totalTtc, clientId: clientId || null, paidAmount: numericPaid, paymentMethod, currency, ...(currency!=='MAD'&&selectedRate?{foreignAmount:foreignAmount.replace(',','.'),expectedRate:selectedRate.rate.toFixed(10),expectedDate:selectedRate.date}:{})
         }),
       });
 
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Erreur inconnue');
       
-      setCart([]); setClientId(''); setPaidAmount(''); loadArticles(); 
-      const changeMsg = changeToReturn > 0 ? ` - ${lang === 'ar' ? 'الباقي' : 'Monnaie'} : ${formatMad(changeToReturn)}` : '';
+      setCart([]); setClientId(''); setPaidAmount(''); setCurrency('MAD');setForeignAmount('');loadArticles(); 
+      const actualChange=Number(data.changeMad||0);
+      const changeMsg = actualChange > 0 ? ` - ${lang === 'ar' ? 'الباقي' : 'Monnaie'} : ${formatMad(actualChange)}` : '';
       setSuccessMessage(lang === 'ar' ? `✅ تم تسجيل البيع بنجاح! ${changeMsg}` : `✅ Vente enregistrée ! ${changeMsg}`);
       setTimeout(() => setSuccessMessage(''), 5000);
 
     } catch (e: any) {
-      setErrorMessage(`❌ ${e.message}`);
+      const errors:Record<string,[string,string]>={FORBIDDEN:['Accès refusé','الوصول مرفوض'],PRICE_CHANGED:['Prix modifiés : rechargez les articles et vérifiez le panier.','تغيرت الأسعار: أعد تحميل المنتجات وتحقق من السلة.'],INVALID_STOCK_OR_PRICE:['Stock ou prix invalide. Vérifiez les articles.','المخزون أو السعر غير صالح.'],CLIENT_REQUIRED:['Identifiez le client pour une vente à crédit.','حدد العميل للبيع بالدين.'],RATE_CHANGED:['Cours modifié : actualisez et vérifiez le montant.','تغير سعر الصرف: حدثه وتحقق من المبلغ.'],RATE_UNAVAILABLE:['Cours de change indisponible.','سعر الصرف غير متاح.'],FX_NOT_READY:['La base doit être mise à niveau pour les paiements en devises.','يجب تحديث قاعدة البيانات للدفع بالعملات.'],CONFLICT:['Opération concurrente : vérifiez l’historique avant de réessayer.','عملية متزامنة: تحقق من السجل قبل المحاولة.']};
+      setErrorMessage('❌ '+(errors[e.message]?.[lang==='ar'?1:0]||e.message));
+      if(e.message==='RATE_CHANGED')void loadRates();
       setTimeout(() => setErrorMessage(''), 6000);
     } finally { setLoading(false); }
   }
@@ -192,12 +205,24 @@ export default function PosPage() {
             {clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
           
-          <div>
-            <input 
-              type="number" placeholder={lang === 'ar' ? 'المبلغ المدفوع' : `Payé (défaut: ${formatMad(totalTtc)})`}
+          <div className="space-y-2">
+            <label className="block text-sm font-medium">{lang==='ar'?'عملة الدفع':'Devise du paiement'}
+             <select disabled={loading} value={currency} onChange={e=>{setCurrency(e.target.value);setPaidAmount('');setForeignAmount('');}} className="block w-full border rounded-lg p-2"><option value="MAD">MAD</option>{rates.map(r=><option key={r.code} value={r.code}>{r.code}</option>)}</select>
+            </label>
+            {ratesError&&<p className="text-amber-800 text-xs">{lang==='ar'?'تعذر تحميل أسعار الصرف':'Cours de change indisponibles'} <button type="button" className="underline" onClick={()=>void loadRates()}>{lang==='ar'?'تحديث':'Actualiser'}</button></p>}
+            {currency!=='MAD'&&<div className="bg-blue-50 border rounded-lg p-3 space-y-2">
+             <label className="block">{lang==='ar'?'المبلغ المدفوع':'Montant reçu'} ({currency})<input disabled={loading} inputMode="decimal" value={foreignAmount} onChange={e=>setForeignAmount(e.target.value)} className="block w-full border rounded p-2 bg-white" placeholder="0,00"/></label>
+             {selectedRate&&<p className="text-xs" dir="ltr">1 {currency} = {selectedRate.rate.toFixed(6)} MAD · {selectedRate.date}</p>}
+             <p className="font-bold">{lang==='ar'?'المقابل بالدرهم':'Équivalent MAD'} : <span dir="ltr">{amountValid?formatMad(numericPaid):'—'}</span></p>
+             <p className="text-xs">{lang==='ar'?'سعر مرجعي من بنك المغرب؛ الباقي النقدي بالدرهم.':'Cours de référence Bank Al-Maghrib ; monnaie rendue en MAD.'}</p>
+             <button type="button" disabled={loading} className="text-blue-800 underline text-xs" onClick={()=>void loadRates()}>{lang==='ar'?'تحديث السعر':'Actualiser le cours'}</button>
+            </div>}
+            {currency==='MAD'&&<input 
+              type="number" min="0" step="0.01" placeholder={lang === 'ar' ? 'المبلغ المدفوع' : `Payé (défaut: ${formatMad(totalTtc)})`}
               value={paidAmount} onChange={e => setPaidAmount(e.target.value === '' ? '' : Number(e.target.value))} 
               className="w-full border p-3 rounded-lg text-sm text-gray-900" 
-            />
+            />}
+            {due>0&&<p className="text-red-800 font-semibold">{lang==='ar'?'المتبقي':'Reste dû'} : {formatMad(due)} {!clientId&&(lang==='ar'?'— حدد العميل':'— sélectionnez le client')}</p>}
             {changeToReturn > 0 && (
               <div className="mt-2 text-end text-sm font-bold text-amber-600 bg-amber-50 p-2 rounded-lg border border-amber-200">
                 💰 {lang === 'ar' ? 'الباقي للإرجاع' : 'Monnaie à rendre'} : {formatMad(changeToReturn)}
@@ -213,7 +238,7 @@ export default function PosPage() {
         </div>
 
         <button 
-          onClick={handleCheckout} disabled={cart.length === 0 || loading} 
+          onClick={handleCheckout} disabled={cart.length === 0 || loading || !amountValid || (due>0&&!clientId) || (currency!=='MAD'&&paymentMethod!=='cash'&&changeToReturn>0)} 
           className={`w-full text-white text-lg font-bold py-4 rounded-xl transition-colors ${loading ? 'bg-gray-400' : 'bg-green-600 hover:bg-green-700'}`}
         >
           {loading ? (lang === 'ar' ? 'جاري المعالجة...' : 'Traitement...') : (lang === 'ar' ? 'تأكيد البيع' : 'VALIDER LA VENTE')}

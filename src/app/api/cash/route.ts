@@ -8,7 +8,7 @@ export async function GET() {
   const userId = await sessionUserId();
   if (!userId) return NextResponse.json({error:'Unauthorized'},{status:401});
   const user = await prisma.user.findUnique({ where: { id: userId } });
-  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (!user || !user.isActive || !['admin','manager','cashier'].includes(user.role)) return NextResponse.json({error:'Forbidden'},{status:403});
 
   const session = await prisma.cashSession.findFirst({
     where: { storeId: user.storeId, status: 'open' },
@@ -30,9 +30,10 @@ export async function POST(req: Request) {
   const userId = await sessionUserId();
   if (!userId) return NextResponse.json({error:'Unauthorized'},{status:401});
   const user = await prisma.user.findUnique({ where: { id: userId } });
-  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (!user || !user.isActive || !['admin','manager','cashier'].includes(user.role)) return NextResponse.json({error:'Forbidden'},{status:403});
 
-  const body = await req.json();
+  const body = await req.json().catch(()=>null);
+  if(!body||!['open','close','movement'].includes(body.action)||!['number','string'].includes(typeof body.amount)||String(body.amount).trim()===''||!Number.isFinite(Number(body.amount))||Number(body.amount)<0||Number(body.amount)>1e12)return NextResponse.json({error:'INVALID_CASH_AMOUNT'},{status:400});
   const { action } = body;
 
   if (action === 'open') {
@@ -68,6 +69,7 @@ export async function POST(req: Request) {
   }
 
   if (action === 'movement') {
+    if(!['in','out'].includes(body.type)||Number(body.amount)<=0||typeof body.reason!=='string'||!body.reason.trim()||body.reason.length>500)return NextResponse.json({error:'INVALID_MOVEMENT'},{status:400});
     const session = await prisma.cashSession.findFirst({ where: { storeId: user.storeId, status: 'open' } });
     if (!session) return NextResponse.json({ error: 'Aucune session ouverte' }, { status: 400 });
 

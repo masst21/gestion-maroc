@@ -93,6 +93,9 @@ export default function SalesClient({ lang,itemId }: { lang: 'fr' | 'ar'; itemId
                 <span>{tr("Total TTC", "الإجمالي شامل الضريبة")}</span>
                 <span>{formatMad(selectedSale.totalTtc)}</span>
               </div>
+              <div className="flex justify-between text-green-800 font-semibold"><span>{tr('Payé','المدفوع')}</span><span>{formatMad(selectedSale.paidAmount)}</span></div>
+              <div className="flex justify-between text-red-700 font-semibold"><span>{tr('Reste dû','المتبقي')}</span><span>{formatMad(selectedSale.dueAmount)}</span></div>
+              {selectedSale.paymentFx&&<div className="text-xs border rounded p-2 space-y-1"><p>{tr('Montant reçu en devise','المبلغ المستلم بالعملة')}: <span dir="ltr">{selectedSale.paymentFx.foreignAmount} {selectedSale.paymentFx.currency}</span></p><p dir="ltr">1 {selectedSale.paymentFx.currency} = {selectedSale.paymentFx.rate} MAD</p><p>{tr('Date du cours','تاريخ السعر')}: {String(selectedSale.paymentFx.rateDate).slice(0,10)}</p><p>{tr('Équivalent reçu','المقابل المستلم')}: {formatMad(Number(selectedSale.paymentFx.tenderedMad))}</p></div>}
               <div className="flex justify-between text-xs mt-1">
                 <span>{tr("Mode :", "طريقة الدفع:")} {selectedSale.paymentMethod === 'card' ? tr("TPE", "بطاقة بنكية") : selectedSale.paymentMethod === 'bank' ? tr("Virement", "تحويل بنكي") : tr("Espèces", "نقداً")}</span>
               </div>
