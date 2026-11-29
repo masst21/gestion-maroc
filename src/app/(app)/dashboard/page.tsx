@@ -7,6 +7,8 @@ import Link from 'next/link';
 import DashboardCharts from '@/components/DashboardCharts';
 import DailyWidget from '@/components/DailyWidget';
 import GlobalSearch from '@/components/GlobalSearch';
+import DashboardQuickActions from '@/components/DashboardQuickActions';
+import {storeNavigation} from '@/lib/storeNavigation';
 
 export default async function DashboardPage() {
   const lang = (await cookies()).get('lang')?.value === 'ar' ? 'ar' : 'fr';
@@ -83,13 +85,14 @@ export default async function DashboardPage() {
           <h1 className="text-2xl font-bold text-gray-900">{tr("Tableau de bord", "لوحة القيادة")}</h1>
           <p className="text-sm text-gray-500">{tr("Bienvenue,", "مرحباً،")} {user.fullName}</p>
         </div>
-        <Link href="/pos" className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+        {storeNavigation(lang).some(item=>item.href==='/pos'&&item.roles.includes(user.role))&&<Link href="/pos" className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium transition-colors">
           {tr("+ Nouvelle vente", "+ عملية بيع جديدة")}
-        </Link>
+        </Link>}
       </header>
 
       <GlobalSearch lang={lang} role={user.role} />
       <DailyWidget lang={lang} />
+      <DashboardQuickActions lang={lang} role={user.role}/>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-4 gap-3">
         <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
