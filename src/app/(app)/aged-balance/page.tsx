@@ -24,7 +24,7 @@ export default async function AgedBalancePage() {
     where: { storeId: user.storeId, dueAmount: { gt: 0 } },
     select: { clientId: true, saleDate: true, dueAmount: true, client: { select: { id: true, name: true, storeId: true } } },
   });
-  type Row = { name: string; buckets: number[]; total: number };
+  type Row = { id:string; name: string; buckets: number[]; total: number };
   const rows = new Map<string, Row>();
   const totals = [0, 0, 0, 0];
   let unassigned = 0;
@@ -34,7 +34,7 @@ export default async function AgedBalancePage() {
     if (!sale.client || sale.client.storeId !== user.storeId) { unassigned += amount; continue; }
     const age = Math.max(0, today - day(sale.saleDate));
     const bucket = age <= 30 ? 0 : age <= 60 ? 1 : age <= 90 ? 2 : 3;
-    const row = rows.get(sale.client.id) || { name: sale.client.name, buckets: [0,0,0,0], total: 0 };
+    const row = rows.get(sale.client.id) || { id:sale.client.id, name: sale.client.name, buckets: [0,0,0,0], total: 0 };
     row.buckets[bucket] += amount;
     row.total += amount;
     totals[bucket] += amount;
@@ -58,7 +58,7 @@ export default async function AgedBalancePage() {
       <div className="store-table-scroll bg-white rounded-xl border overflow-auto" tabIndex={0} role="region" aria-label={tr('Créances par client','مستحقات حسب العميل')}>
         <table className="store-data-table w-full min-w-[700px] text-sm">
           <thead><tr><th className="p-3" scope="col">{tr('Client','العميل')}</th>{headings.map(h => <th className="p-3" scope="col" key={h}>{h}</th>)}<th className="p-3" scope="col">{tr('Total','الإجمالي')}</th></tr></thead>
-          <tbody>{sorted.map(r => <tr key={r.name + ':' + r.total + ':' + sorted.indexOf(r)}><td className="p-3">{r.name}</td>{r.buckets.map((v,i) => <td className="p-3 text-end" key={i} dir="ltr">{money(v)}</td>)}<td className="p-3 font-semibold text-end" dir="ltr">{money(r.total)}</td></tr>)}
+          <tbody>{sorted.map(r => <tr key={r.id}><td className="p-3"><a className="text-blue-800 font-semibold underline underline-offset-2" href={'/clients/'+encodeURIComponent(r.id)}>{r.name}</a></td>{r.buckets.map((v,i) => <td className="p-3 text-end" key={i} dir="ltr">{money(v)}</td>)}<td className="p-3 font-semibold text-end" dir="ltr">{money(r.total)}</td></tr>)}
           {sorted.length === 0 && <tr><td className="p-4 text-center" colSpan={6}>{tr('Aucune créance client enregistrée','لا توجد مستحقات عملاء مسجلة')}</td></tr>}</tbody>
           <tfoot><tr className="font-bold bg-blue-50"><th className="p-3" scope="row">{tr('Total','الإجمالي')}</th>{totals.map((v,i) => <td key={i} className="p-3 text-end" dir="ltr">{money(v)}</td>)}<td className="p-3 text-end" dir="ltr">{money(total)}</td></tr></tfoot>
         </table>

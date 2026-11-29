@@ -47,7 +47,7 @@ export default function UsersClient({ lang }: { lang: 'fr' | 'ar' }) {
           <tbody>
             {users.map(u => (
               <tr key={u.id} className="border-t">
-                <td className="p-3 font-medium">{u.fullName}</td>
+                <td className="p-3 font-medium"><a className="text-blue-800 font-semibold underline underline-offset-2" href={'/users/'+encodeURIComponent(u.id)}>{u.fullName}</a></td>
                 <td className="p-3">{u.email}</td>
                            <td className="p-3">
                   <span className={`px-2 py-0.5 rounded text-xs ${

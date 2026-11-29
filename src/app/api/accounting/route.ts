@@ -7,7 +7,7 @@ export async function GET() {
   const userId = await sessionUserId();
   if (!userId) return NextResponse.json({error:'Unauthorized'},{status:401});
   const user = await prisma.user.findUnique({ where: { id: userId } });
-  if (!user || user.role !== 'admin') return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (!user || !['admin','accountant'].includes(user.role)) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
   const sales = await prisma.sale.findMany({
     where: { storeId: user.storeId },

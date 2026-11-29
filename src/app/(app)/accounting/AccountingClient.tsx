@@ -68,7 +68,7 @@ export default function AccountingClient({ lang }: { lang: 'fr' | 'ar' }) {
             {data.sales.map((s: any) => (
               <tr key={s.id} className="border-t">
                 <td className="p-3 text-xs">{new Date(s.saleDate).toLocaleDateString('fr-MA')}</td>
-                <td className="p-3 font-mono text-xs">{s.invoiceNo}</td>
+                <td className="p-3 font-mono text-xs"><a className="text-blue-800 font-semibold underline underline-offset-2" href={'/sales?item='+encodeURIComponent(s.id)}>{s.invoiceNo}</a></td>
                 <td className="p-3 whitespace-nowrap text-end">{formatMad(s.subtotalHt)}</td>
                 <td className="p-3 whitespace-nowrap text-end">{formatMad(s.vatTotal)}</td>
                 <td className="p-3 whitespace-nowrap text-end font-semibold">{formatMad(s.totalTtc)}</td>

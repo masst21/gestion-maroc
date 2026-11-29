@@ -14,6 +14,7 @@ const initialForm = { category: 'Loyer', description: '', amount: '', paymentMet
 
 export default function ExpensesClient({ lang }: { lang: Language }) {
   const t = labels[lang];
+  const [categoryFilter,setCategoryFilter]=useState('');
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [form, setForm] = useState(initialForm);
   const [error, setError] = useState(false);
@@ -44,7 +45,8 @@ export default function ExpensesClient({ lang }: { lang: Language }) {
       await load();
     } catch { setError(true); } finally { setSaving(false); }
   }
-  const total = expenses.reduce((sum, expense) => sum + Number(expense.amount), 0);
+  const visibleExpenses=categoryFilter?expenses.filter(e=>e.category===categoryFilter):expenses;
+  const total = visibleExpenses.reduce((sum, expense) => sum + Number(expense.amount), 0);
   return (
     <div className="max-w-4xl mx-auto space-y-4 min-w-0">
       <div className="flex flex-wrap justify-between items-center gap-2">
@@ -69,21 +71,29 @@ export default function ExpensesClient({ lang }: { lang: Language }) {
         </label>
         <button disabled={saving} className="bg-red-600 disabled:opacity-50 text-white px-4 py-2 rounded text-sm min-h-10 hover:bg-red-700">{saving ? t.loading : t.add}</button>
       </form>
+      <section className="bg-white border rounded-xl p-3 space-y-2">
+        <h2 className="font-semibold">{lang==='ar'?'المصروفات حسب الفئة':'Dépenses par catégorie'}</h2>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" aria-pressed={!categoryFilter} onClick={()=>setCategoryFilter('')} className={`border rounded px-3 py-2 ${!categoryFilter?'bg-blue-700 text-white':'bg-white text-blue-900'}`}>{lang==='ar'?'الكل':'Toutes'}</button>
+          {[...new Set([...categories,...expenses.map(e=>e.category)])].map(c=><button type="button" key={c} aria-pressed={categoryFilter===c} onClick={()=>setCategoryFilter(c)} className={`border rounded px-3 py-2 ${categoryFilter===c?'bg-blue-700 text-white':'bg-white text-blue-900'}`}>{categoryLabel(c)}</button>)}
+        </div>
+        {categoryFilter&&<p className="text-sm font-semibold">{categoryLabel(categoryFilter)} — {visibleExpenses.length} {lang==='ar'?'عمليات':'opération(s)'} — <span dir="ltr">{formatMad(total)}</span></p>}
+      </section>
       <div className="store-table-scroll bg-white rounded-xl border overflow-x-auto" role="region" aria-label={lang === 'ar' ? "قائمة المصروفات" : "Liste des dépenses"} tabIndex={0}>
         <table className="store-data-table w-full min-w-[460px] text-sm">
           <thead className="bg-gray-50 text-start">
             <tr><th scope="col" className="p-3 text-start">{t.date}</th><th scope="col" className="p-3 text-start">{t.category}</th><th scope="col" className="p-3 text-start">{t.description}</th><th scope="col" className="p-3 text-end">{t.amount}</th></tr>
           </thead>
           <tbody>
-            {expenses.map(e => (
+            {visibleExpenses.map(e => (
               <tr key={e.id} className="border-t hover:bg-gray-50">
                 <td className="p-3 text-xs whitespace-nowrap">{new Date(e.date).toLocaleDateString(lang === 'ar' ? 'ar-MA' : 'fr-MA')}</td>
-                <td className="p-3 font-medium">{categoryLabel(e.category)}</td>
+                <td className="p-3 font-medium"><button type="button" className="text-blue-800 font-semibold underline underline-offset-2" onClick={()=>setCategoryFilter(e.category)}>{categoryLabel(e.category)}</button></td>
                 <td className="p-3 break-words">{e.description}</td>
                 <td className="p-3 text-end font-semibold text-red-600 whitespace-nowrap"><span dir="ltr">-{formatMad(Number(e.amount))}</span></td>
               </tr>
             ))}
-            {expenses.length === 0 && <tr><td colSpan={4} className="p-6 text-center text-gray-500">{loading ? t.loading : error ? t.error : t.empty}</td></tr>}
+            {visibleExpenses.length === 0 && <tr><td colSpan={4} className="p-6 text-center text-gray-500">{loading ? t.loading : error ? t.error : t.empty}</td></tr>}
           </tbody>
         </table>
       </div>
