@@ -45,7 +45,7 @@
     background: #f9fafb;
   }
   .store-nav { scrollbar-color: #aab5c2 #e9edf2; }
-  .store-nav > a {
+  .store-nav .store-nav-link, .store-nav .store-nav-toggle {
     background: linear-gradient(180deg, #3d6097, #23477d);
     border: 1px solid #6482a8;
     box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 2px 0 #102b50, 0 3px 4px rgba(0,0,0,.15);
@@ -53,8 +53,8 @@
     min-height: 44px;
     font-weight: 500;
   }
-  .store-nav > a:hover { background: linear-gradient(180deg, #4b70aa, #2b538a); }
-  .store-nav > a[aria-current="page"] {
+  .store-nav .store-nav-link:hover, .store-nav .store-nav-toggle:hover { background: linear-gradient(180deg, #4b70aa, #2b538a); }
+  .store-nav .store-nav-link[aria-current="page"] {
     background: linear-gradient(180deg, #ffe7a7, #ebcd80);
     border-color: #cba34c;
     color: #172033;
@@ -98,7 +98,7 @@
   .store-lang button { border: 1px solid #a5afbd; box-shadow: 0 2px 0 #536477; background: linear-gradient(#fafbfc,#e5e7eb); }
   .store-lang button[aria-pressed="true"] { background: linear-gradient(#fff,#f3f6fa); color: #1e3a8a; font-weight: 600; }
   @media (min-width: 1024px) {
-    .store-nav > a { min-height: 48px; }
+    .store-nav .store-nav-link, .store-nav .store-nav-toggle { min-height: 48px; }
     .store-content table :is(th,td) { padding-block: .85rem; }
   }
   @media (max-width: 1023px) {
@@ -133,4 +133,25 @@
   .store-currencies-scroll::-webkit-scrollbar { width: 10px; height: 10px; }
   .store-currencies-scroll::-webkit-scrollbar-thumb { background: #8a9eaf; border-radius: 5px; border: 2px solid #eef2f6; }
   .store-currencies-scroll::-webkit-scrollbar-track { background: #eef2f6; }
+}
+
+/* Accordion navigation: retain the existing raised blue controls and readable active state. */
+@media screen {
+  .store-nav .store-nav-toggle[data-active="true"] {
+    background: linear-gradient(180deg,#78d9d1,#40b6af);
+    border-color:#7bdfd8; color:#102f36;
+    box-shadow: inset 0 1px 0 #b0f0e9, 0 2px 0 #176764;
+    font-weight:700;
+  }
+  .store-nav-submenu {
+    margin-block-start:.4rem; margin-inline-start:.65rem;
+    padding-inline-start:.5rem; border-inline-start:2px solid #79b8c6;
+  }
+  .store-nav-submenu[hidden] { display:none !important; }
+  .store-nav .store-nav-child {
+    margin-block-end:.3rem; min-height:44px;
+    background:linear-gradient(180deg,#254674,#1b365d);
+    border-color:#476a98; font-size:.84rem;
+  }
+  .store-nav :is(a,button):focus-visible { outline:2px solid #f9dc8d; outline-offset:2px; }
 }
