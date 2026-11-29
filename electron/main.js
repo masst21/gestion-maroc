@@ -4,6 +4,7 @@ const { spawn } = require('child_process');
 const http = require('http');
 const fs = require('fs');
 const net = require('net');
+const {registerPeripherals}=require('./peripherals.cjs');
 
 let mainWindow = null;
 let serverProcess = null;
@@ -101,6 +102,8 @@ function createWindow() {
     },
   });
 
+  mainWindow.webContents.on('will-navigate',(event,url)=>{if(new URL(url).origin!==`http://localhost:${PORT}`)event.preventDefault();});
+  mainWindow.webContents.on('will-redirect',(event,url)=>{if(new URL(url).origin!==`http://localhost:${PORT}`)event.preventDefault();});
   mainWindow.loadURL(`http://localhost:${PORT}`);
 
   mainWindow.on('closed', () => { mainWindow = null; });
@@ -159,6 +162,7 @@ app.whenReady().then(async () => {
     startNextServer();
     await waitForServer();
     createWindow();
+    registerPeripherals(()=>mainWindow,`http://localhost:${PORT}`);
   } catch (e) {
     dialog.showErrorBox('Erreur de démarrage', e.message);
     app.quit();

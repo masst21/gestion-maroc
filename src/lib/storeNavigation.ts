@@ -21,6 +21,7 @@ export function storeNavigation(lang:Language){
     { href: '/help', label: t.help, icon: '❓', roles: ['admin', 'manager', 'cashier', 'accountant'] },
   ];
 
+  allNavItems.push({href:'/settings/peripherals',label:lang==='ar'?'أجهزة نقطة البيع':'Périphériques de caisse',icon:'🖨️',roles:['admin']});
   allNavItems.push({href:'/surveillance',label:lang==='ar'?'المراقبة بالفيديو':'Vidéosurveillance',icon:'📹',roles:['admin','manager']});
   return allNavItems;
 }

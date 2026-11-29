@@ -13,7 +13,7 @@ const groups:NavGroup[] = [
   {id:'stock',fr:'Stock et achats',ar:'المخزون والمشتريات',icon:'📦',paths:['/articles','/purchases']},
   {id:'contacts',fr:'Tiers',ar:'العملاء والموردون',icon:'👥',paths:['/clients','/suppliers']},
   {id:'finance',fr:'Finance',ar:'المالية',icon:'💰',paths:['/expenses','/accounting','/aged-balance','/settings/currencies','/zakat']},
-  {id:'settings',fr:'Administration',ar:'الإدارة',icon:'⚙️',paths:['/users','/settings','/surveillance']},
+  {id:'settings',fr:'Administration',ar:'الإدارة',icon:'⚙️',paths:['/users','/settings','/settings/peripherals','/surveillance']},
   {id:'help',fr:'Aide',ar:'المساعدة',icon:'❓',paths:['/help']},
 ];
 const standalone=new Set(['home','help']);

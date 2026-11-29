@@ -1,5 +1,6 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useState,useRef } from 'react';
+import {localPeripherals} from '@/lib/localPeripherals';
 import { formatMad } from '@/lib/utils';
 import CameraScanner from '@/components/CameraScanner';
 import {resolveArticleCode} from '@/lib/articleCodes';
@@ -14,6 +15,9 @@ export default function PosPage() {
   const [clients, setClients] = useState<any[]>([]);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [search, setSearch] = useState('');
+  const scanInput=useRef<HTMLInputElement>(null);
+  const [lastReceipt,setLastReceipt]=useState('');
+  const [printNotice,setPrintNotice]=useState('');
   const [clientId, setClientId] = useState('');
   const [paidAmount, setPaidAmount] = useState<number | ''>('');
   const [currency,setCurrency]=useState('MAD');
@@ -59,6 +63,7 @@ export default function PosPage() {
       return [...prev, { ...article, quantity: 1 }];
     });
     setSearch('');
+    scanInput.current?.focus();
   }
 
   function handleScan(code: string) {
@@ -105,6 +110,9 @@ export default function PosPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Erreur inconnue');
       
+      setLastReceipt(typeof data.sale?.id==='string'?data.sale.id:'');
+      setPrintNotice('');
+      if(typeof data.sale?.id==='string'){const bridge=localPeripherals();if(bridge){void bridge.receipt(data.sale.id).then(result=>{if(!result.ok)setPrintNotice(lang==='ar'?'تم حفظ البيع، لكن الطباعة لم تنجح. لا تعد البيع.':'Vente enregistrée, mais impression non confirmée. Ne recommencez pas la vente.');else if(result.printed)setPrintNotice(lang==='ar'?'أرسل الإيصال إلى الطابعة':'Ticket envoyé à l’imprimante.');}).catch(()=>setPrintNotice(lang==='ar'?'تم حفظ البيع، تحقق من الطابعة':'Vente enregistrée : vérifiez l’imprimante.'));}}
       setCart([]); setClientId(''); setPaidAmount(''); setCurrency('MAD');setForeignAmount('');loadArticles(); 
       const actualChange=Number(data.changeMad||0);
       const changeMsg = actualChange > 0 ? ` - ${lang === 'ar' ? 'الباقي' : 'Monnaie'} : ${formatMad(actualChange)}` : '';
@@ -129,9 +137,10 @@ export default function PosPage() {
         {successMessage && <div className="bg-green-100 text-green-800 p-3 rounded-lg mb-4 text-sm font-medium">{successMessage}</div>}
         {errorMessage && <div className="bg-red-100 text-red-800 p-3 rounded-lg mb-4 text-sm font-medium">{errorMessage}</div>}
 
+        {lastReceipt&&<div className="mb-3 flex flex-wrap gap-2 items-center"><a href={'/sales?item='+encodeURIComponent(lastReceipt)} className="bg-blue-700 text-white px-3 py-2 rounded-lg text-sm">{lang==='ar'?'🖨️ عرض وطباعة الإيصال':'🖨️ Voir / imprimer le dernier ticket'}</a>{printNotice&&<p role="status" className="text-sm text-gray-800">{printNotice}</p>}</div>}
         <div className="relative mb-6 flex gap-2 z-20">
           <input
-            type="text" placeholder={lang === 'ar' ? "امسح أو ابحث عن منتج..." : "Scanner ou rechercher un article..."}
+            ref={scanInput} autoFocus type="text" placeholder={lang === 'ar' ? "امسح أو ابحث عن منتج..." : "Scanner ou rechercher un article..."}
             value={search} onChange={(e) => setSearch(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); if (search) handleScan(search); } }}
             className="flex-1 min-w-0 border-2 border-gray-300 rounded-xl px-4 py-3 text-lg focus:border-blue-500 outline-none bg-white text-gray-900"
