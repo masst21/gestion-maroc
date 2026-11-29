@@ -1,0 +1,67 @@
+name: Windows caisse - candidat 1.2
+on:
+  push:
+    branches: [fix/recherche-surveillance-menu]
+    paths:
+      - 'electron/**'
+      - 'src/**'
+      - 'package*.json'
+      - 'tests/verify-client-package.cjs'
+      - '.github/workflows/windows-caisse.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      DATABASE_URL: postgresql://build:build@127.0.0.1:5432/build
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm audit --audit-level=moderate
+      - run: node tests/remote-url.test.cjs
+      - run: npx tsx tests/article-codes.test.ts
+      - run: node --check electron/peripherals.cjs && node --check electron/remote/main.cjs && node --check electron/remote/pos-preload.cjs
+      - run: npx prisma validate
+      - run: npm run build
+  windows:
+    needs: validation
+    runs-on: windows-2025
+    timeout-minutes: 25
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx electron-builder --config electron/client-builder.yml --win --x64 --publish never
+      - name: Inspect package and compute checksum
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem dist-client/*.exe | Select-Object -First 1
+          if (!$installer) { throw 'Installer missing' }
+          node tests/verify-client-package.cjs dist-client/win-unpacked/resources/app.asar
+          if ($LASTEXITCODE -ne 0) { throw 'Unsafe or incomplete client package' }
+          $hash = Get-FileHash $installer.FullName -Algorithm SHA256
+          "$($hash.Hash.ToLower())  $($installer.Name)" | Set-Content -Encoding ascii dist-client/SHA256.txt
+          Get-Content dist-client/SHA256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Mon-Magasin-Client-Windows-1.2.0-Caisse
+          path: |
+            dist-client/*.exe
+            dist-client/SHA256.txt
+          if-no-files-found: error
+          retention-days: 30

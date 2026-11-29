@@ -2,6 +2,7 @@ const {app,BrowserWindow,Menu,ipcMain,dialog,session}=require('electron');
 const path=require('node:path');
 const fs=require('node:fs');
 const {normalizeServer}=require('./url.cjs');
+const {registerPeripherals}=require('../peripherals.cjs');
 let win,settings,origin='';
 const configFile=()=>path.join(app.getPath('userData'),'server.json');
 function load(){
@@ -10,7 +11,7 @@ function load(){
 function sameOrigin(url){try{return new URL(url).origin===origin&&!!origin;}catch{return false;}}
 function openServer(){
  if(!win||win.isDestroyed()){
-  win=new BrowserWindow({width:1400,height:900,show:false,webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false}});
+  win=new BrowserWindow({width:1400,height:900,show:false,webPreferences:{preload:path.join(__dirname,'pos-preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false}});
   win.webContents.on('will-navigate',(e,url)=>{if(!sameOrigin(url))e.preventDefault();});
   win.webContents.on('will-redirect',(e,url)=>{if(!sameOrigin(url))e.preventDefault();});
   win.webContents.setWindowOpenHandler(()=>({action:'deny'}));
@@ -46,10 +47,11 @@ ipcMain.handle('remote-config:save',async(event,value)=>{
 if(!app.requestSingleInstanceLock())app.quit();
 else app.whenReady().then(()=>{
  origin=load();
+ registerPeripherals(()=>win,()=>origin);
  const s=session.defaultSession;
  s.setPermissionCheckHandler((_wc,permission,requestingOrigin,details)=>permission==='media'&&sameOrigin(requestingOrigin)&&details?.mediaType==='video');
  s.setPermissionRequestHandler((wc,permission,callback,details)=>callback(wc===win?.webContents&&permission==='media'&&sameOrigin(details.requestingUrl)&&details.mediaTypes?.length===1&&details.mediaTypes[0]==='video'));
- Menu.setApplicationMenu(Menu.buildFromTemplate([{label:'Serveur',submenu:[{label:'Configuration',click:configure},{role:'reload',label:'Actualiser'},{role:'quit',label:'Quitter'}]},{label:'Affichage',submenu:[{role:'resetZoom'},{role:'zoomIn'},{role:'zoomOut'},{role:'togglefullscreen'}]}]));
+ Menu.setApplicationMenu(Menu.buildFromTemplate([{label:'Serveur',submenu:[{label:'Configuration',click:configure},{role:'reload',label:'Actualiser'},{label:'Imprimer',accelerator:'Ctrl+P',click:()=>win?.webContents.print()},{role:'quit',label:'Quitter'}]},{label:'Affichage',submenu:[{role:'resetZoom'},{role:'zoomIn'},{role:'zoomOut'},{role:'togglefullscreen'}]}]));
  if(origin)openServer();else configure();
 });
 app.on('second-instance',()=>{(settings||win)?.focus();});

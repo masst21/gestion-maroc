@@ -4,9 +4,10 @@ directories:
   output: dist-client
 extraMetadata:
   main: electron/remote/main.cjs
-  version: 1.1.0
+  version: 1.2.0
 files:
   - electron/remote/**/*
+  - electron/peripherals.cjs
   - package.json
   - '!node_modules/**/*'
 win:
