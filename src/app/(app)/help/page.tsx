@@ -21,7 +21,7 @@ export default async function HelpPage() {
 
       <section className="space-y-3">
         <h2 className="text-xl font-bold text-gray-800">1️⃣ Configuration Initiale</h2>
-        <p className="text-gray-700">Avant de commencer, allez dans <strong>Paramètres</strong> pour renseigner le nom de votre magasin, votre adresse, votre téléphone et le lien de votre logo. Ces informations apparaîtront sur le ticket de caisse.</p>
+        <p className="text-gray-700">Avant de commencer, allez dans <strong>Paramètres</strong> pour renseigner le nom de votre magasin, votre adresse, votre téléphone et importer votre logo depuis un fichier image (PNG, JPEG ou WebP), ou utiliser son lien. Ces informations apparaîtront sur le ticket de caisse.</p>
       </section>
 
       <section className="space-y-3">

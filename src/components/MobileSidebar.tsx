@@ -25,6 +25,8 @@ export default function MobileSidebar({ storeName, userName, navItems, logoUrl, 
   lang?: Language; version?: string;
 }) {
   const [isOpen, setIsOpen] = useState(false);
+  const [logoFailed,setLogoFailed]=useState(false);
+  useEffect(()=>setLogoFailed(false),[logoUrl]);
   const pathname = usePathname();
   const rtl = lang === 'ar';
   const t = dictionaries[lang];
@@ -62,7 +64,7 @@ export default function MobileSidebar({ storeName, userName, navItems, logoUrl, 
         style={{ height: '100dvh', paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)' }}>
         <div className="shrink-0 px-3 py-2 border-b border-blue-800 flex justify-between items-center gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            {logoUrl && <img src={logoUrl} alt="" className="w-8 h-8 rounded object-cover shrink-0" />}
+            {logoUrl&&!logoFailed ? <img src={logoUrl} alt="" onError={()=>setLogoFailed(true)} className="w-10 h-10 rounded object-contain shrink-0 bg-white" /> : <span aria-hidden="true" className="w-10 h-10 rounded flex items-center justify-center shrink-0 bg-blue-800 text-xl">🏪</span>}
             <div className="min-w-0">
               <h1 className="font-bold text-sm truncate">{rtl ? 'متجري' : 'Mon Magasin'}</h1>
               <p className="text-xs text-blue-300 truncate">{storeName}</p>
