@@ -92,7 +92,8 @@ export default function ArticlesClient({ lang,itemId }: { lang: 'fr' | 'ar'; ite
     <div className="min-w-0 p-2 sm:p-4 max-w-6xl mx-auto">
       <div className="flex flex-wrap justify-between items-center mb-6 gap-4">
         <h1 className="text-2xl font-bold">{tr("Catalogue d'Articles", "كتالوج المنتجات")}</h1>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <a href="/articles/labels" className="bg-blue-700 text-white px-4 py-2 rounded-lg font-medium flex items-center gap-2 text-sm">{tr('🏷️ Étiquettes','🏷️ الملصقات')}</a>
           <a href="/api/articles/export" className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium flex items-center gap-2 text-sm">
             ⬇️ Exporter Excel
           </a>
@@ -140,13 +141,13 @@ export default function ArticlesClient({ lang,itemId }: { lang: 'fr' | 'ar'; ite
       {itemId&&<a className="block text-blue-700 underline mb-2" href="/articles">{tr('Tous les articles','جميع المنتجات')}</a>}
       <input aria-label={tr('Rechercher un article','البحث عن منتج')} placeholder={tr('Nom, référence ou code-barres','الاسم أو المرجع أو الباركود')} value={search} onChange={e=>setSearch(e.target.value)} className="w-full border rounded p-2 mb-3"/>
       <div className="store-table-scroll bg-white rounded-xl shadow-sm border overflow-x-auto" role="region" aria-label={lang === 'ar' ? "كتالوج المنتجات" : "Catalogue des articles"} tabIndex={0}>
-        <table className="store-data-table w-full min-w-[480px] text-sm">
+        <table className="store-data-table w-full min-w-[720px] text-sm">
           <thead className="bg-gray-50 text-start">
-            <tr><th scope="col" className="p-3">{tr("Image", "الصورة")}</th><th scope="col" className="p-3">{tr("Référence", "المرجع")}</th><th scope="col" className="p-3">{tr("Désignation", "التسمية")}</th><th scope="col" className="p-3 text-end">{tr("Prix HT", "السعر دون ضريبة")}</th><th scope="col" className="p-3 text-end">{tr("TVA", "الضريبة على القيمة المضافة")}</th><th scope="col" className="p-3 text-end">{tr("Stock", "المخزون")}</th></tr>
+            <tr><th scope="col" className="p-3">{tr("Image", "الصورة")}</th><th scope="col" className="p-3">{tr("Référence", "المرجع")}</th><th scope="col" className="p-3">{tr("Désignation", "التسمية")}</th><th scope="col" className="p-3 text-end">{tr("Prix HT", "السعر دون ضريبة")}</th><th scope="col" className="p-3 text-end">{tr("TVA", "الضريبة على القيمة المضافة")}</th><th scope="col" className="p-3 text-end">{tr("Stock", "المخزون")}</th><th scope="col" className="p-3">{tr("Impression","الطباعة")}</th></tr>
           </thead>
           <tbody>
             {loading ? (
-              <tr><td colSpan={6} className="p-6 text-center text-gray-500">{tr("Chargement...", "جار التحميل...")}</td></tr>
+              <tr><td colSpan={7} className="p-6 text-center text-gray-500">{tr("Chargement...", "جار التحميل...")}</td></tr>
             ) : articles.filter(a=>(!itemId||a.id===itemId)&&[a.name,a.reference,a.barcode].some(v=>v?.toLowerCase().includes(search.trim().toLowerCase()))).map(a => (
               <tr key={a.id} className="border-t hover:bg-gray-50 text-gray-900 items-center">
                 <td className="p-3">
@@ -160,7 +161,7 @@ export default function ArticlesClient({ lang,itemId }: { lang: 'fr' | 'ar'; ite
                 <td className="p-3 font-medium">{a.name}</td>
                 <td className="p-3 text-end">{formatMad(a.salePriceHt)}</td>
                 <td className="p-3 text-end">{a.vatRate}%</td>
-                <td className="p-3 text-end font-semibold"><span className={a.stockQty > 0 ? 'text-green-700' : 'text-red-700'}>{a.stockQty}</span></td>
+                <td className="p-3 text-end font-semibold"><span className={a.stockQty > 0 ? 'text-green-700' : 'text-red-700'}>{a.stockQty}</span></td><td className="p-3"><a href={'/articles/labels?item='+encodeURIComponent(a.id)} className="inline-flex bg-blue-700 text-white rounded px-3 py-2 text-xs font-medium whitespace-nowrap" aria-label={tr("Imprimer l’étiquette de ","طباعة ملصق ")+a.name}>{tr("🖨️ Imprimer","🖨️ طباعة")}</a></td>
               </tr>
             ))}
           </tbody>

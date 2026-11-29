@@ -34,7 +34,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       />
       
       <main className={`store-main min-w-0 lg:pt-0 ${lang === 'ar' ? 'lg:mr-64' : 'lg:ml-64'}`}>
-        <div className="flex justify-end px-3 pt-3 sm:px-6">
+        <div className="flex justify-end px-3 pt-3 sm:px-6 print:hidden">
           <LanguageSwitcher currentLang={lang} />
         </div>
         <div className="store-content min-w-0 p-3 sm:px-6 sm:pb-6 sm:pt-2">

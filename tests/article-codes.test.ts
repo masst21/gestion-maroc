@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {code128B,resolveArticleCode,printableArticleCode} from '../src/lib/articleCodes';
+const a={id:'a123',reference:'HY-002',barcode:'12345'},b={id:'b123',reference:'OTHER',barcode:'12345'};
+assert.equal(resolveArticleCode([a,b],'12345'),undefined);
+assert.equal(printableArticleCode(a,[a,b]),'HY-002');
+assert.equal(resolveArticleCode([a,b],'GM:a123'),a);
+assert.equal(printableArticleCode({...a,reference:'عربي',barcode:null},[{...a,reference:'عربي',barcode:null}],true),'GM:a123');
+const result=code128B('AB')!;
+assert.deepEqual(result.symbols,[104,33,34,102,106]);
+assert.equal(result.width,77);
+assert.equal(result.bars[0].x,10);
+assert.equal(code128B('عربي'),null);
+console.log('Article codes tests passed');

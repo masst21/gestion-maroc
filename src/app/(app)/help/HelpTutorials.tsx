@@ -68,8 +68,8 @@ const tutorials:Tutorial[]=[
       "أدخل الباركود أو استخدم الماسح. أضف صورة من ملف أو الكاميرا إن توفرت.",
       "احفظ. لاستيراد Excel استخدم نموذج الاستيراد وتحقق من البيانات المستوردة."
     ],
-    "noteFr": "Ne créez pas une seconde référence pour un article déjà enregistré.",
-    "noteAr": "لا تنشئ مرجعا ثانيا لمنتج مسجل مسبقا."
+    "noteFr": "Ne créez pas une seconde référence pour un article déjà enregistré. Pour imprimer des étiquettes, cliquez sur Étiquettes dans le catalogue, sélectionnez les articles et le nombre de copies, choisissez QR ou Code 128 et le format papier. Le bouton Imprimer sur chaque ligne ouvre directement son étiquette. Imprimez à 100 %, puis vérifiez la lecture à la caisse.",
+    "noteAr": "لا تنشئ مرجعا ثانيا لمنتج مسجل مسبقا. لطباعة الملصقات اضغط الملصقات في الكتالوج واختر المنتجات وعدد النسخ ونوع الرمز QR أو Code 128 وحجم الورق. يفتح زر الطباعة في كل سطر ملصق المنتج مباشرة. اطبع بنسبة 100% وتحقق من القراءة في نقطة البيع."
   },
   {
     "id": "stock",

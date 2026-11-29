@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { formatMad } from '@/lib/utils';
 import CameraScanner from '@/components/CameraScanner';
+import {resolveArticleCode} from '@/lib/articleCodes';
 import { dictionaries, Language } from '@/lib/dictionaries';
 
 type Article = { id: string; reference: string; name: string; barcode: string | null; salePriceHt: number; vatRate: number; stockQty: number; imageUrl: string | null; };
@@ -48,7 +49,7 @@ export default function PosPage() {
   }
 
   const filteredArticles = search && Array.isArray(articles) 
-    ? articles.filter(a => a.name.toLowerCase().includes(search.toLowerCase()) || a.reference.includes(search)) 
+    ? articles.filter(a => a.name.toLowerCase().includes(search.toLowerCase()) || a.reference.toLowerCase().includes(search.toLowerCase()) || (a.barcode||'').toLowerCase().includes(search.toLowerCase())) 
     : [];
 
   function addToCart(article: Article) {
@@ -61,7 +62,7 @@ export default function PosPage() {
   }
 
   function handleScan(code: string) {
-    const exactMatch = articles.find(a => a.barcode === code || a.reference === code);
+    const exactMatch = resolveArticleCode(articles,code);
     if (exactMatch) {
       addToCart(exactMatch);
     } else {
@@ -120,7 +121,7 @@ export default function PosPage() {
 
   return (
     <div className="flex flex-col xl:flex-row gap-3 bg-slate-100 rounded-xl min-w-0">
-      {showCamera && <CameraScanner onScan={(code) => { setShowCamera(false); handleScan(code); }} onClose={() => setShowCamera(false)} />}
+      {showCamera && <CameraScanner lang={lang} onScan={(code) => { setShowCamera(false); handleScan(code); }} onClose={() => setShowCamera(false)} />}
 
       <div className="flex-1 min-w-0 p-3 sm:p-4 flex flex-col relative">
         <h1 className="text-xl md:text-2xl font-bold mb-4">{lang === 'ar' ? 'نقطة البيع' : 'Point de Vente'}</h1>
