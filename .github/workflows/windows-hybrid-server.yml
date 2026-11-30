@@ -50,6 +50,10 @@ jobs:
           Invoke-WebRequest 'https://get.enterprisedb.com/postgresql/postgresql-16.16-2-windows-x64.exe' -OutFile candidate/dependencies/postgresql.exe
           if((Get-FileHash candidate/dependencies/postgresql.exe -Algorithm SHA256).Hash -ne 'dd526f2d32c9acc1cb54dee8d7265e7b8e12519934731201df13eb0c2c58e128'){throw 'PostgreSQL checksum mismatch'}
           if((Get-AuthenticodeSignature candidate/dependencies/postgresql.exe).Status -ne 'Valid'){throw 'PostgreSQL signature invalid'}
+          Invoke-WebRequest 'https://pkgs.tailscale.com/stable/tailscale-setup-1.104.7-amd64.msi' -OutFile candidate/dependencies/tailscale.msi
+          $sig=Get-AuthenticodeSignature candidate/dependencies/tailscale.msi
+          if($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'Tailscale'){throw 'Tailscale signature invalid'}
+          Get-FileHash candidate/dependencies/tailscale.msi -Algorithm SHA256
       - name: Fresh Windows install with synthetic data
         shell: pwsh
         run: |

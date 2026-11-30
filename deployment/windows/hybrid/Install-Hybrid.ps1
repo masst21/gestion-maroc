@@ -15,8 +15,8 @@ function ACL([string]$p,[string]$access=''){
 }
 function Secret(){ $b=New-Object byte[] 32;$rng=[Security.Cryptography.RandomNumberGenerator]::Create();try{$rng.GetBytes($b)}finally{$rng.Dispose()};return ([BitConverter]::ToString($b).Replace('-','').ToLowerInvariant()+'Aa1!') }
 function FreePort([int]$first){for($n=$first;$n -lt ($first+50);$n++){ $l=$null;try{$l=[Net.Sockets.TcpListener]::new([Net.IPAddress]::Any,$n);$l.Start();return $n}catch{}finally{if($l){$l.Stop()}}};Fail 'Aucun port disponible.'}
-function Task([string]$name,[string]$exe,[string]$args,[object]$trigger){
- $a=New-ScheduledTaskAction -Execute $exe -Argument $args -WorkingDirectory $target
+function Task([string]$name,[string]$exe,[string]$arguments,[object]$trigger){
+ $a=New-ScheduledTaskAction -Execute $exe -Argument $arguments -WorkingDirectory $target
  $p=New-ScheduledTaskPrincipal -UserId 'S-1-5-19' -LogonType ServiceAccount -RunLevel Limited
  $s=New-ScheduledTaskSettingsSet -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1) -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew -StartWhenAvailable
  Register-ScheduledTask -TaskName $name -Action $a -Trigger $trigger -Principal $p -Settings $s | Out-Null
@@ -72,6 +72,8 @@ try{
 Write-Host '[2/6] Application et base vide'
 New-Item -ItemType Directory -Path $target | Out-Null;ACL $target '*S-1-5-19:(OI)(CI)RX'
 foreach($name in @('app','runtime','windows','video','start-server.cjs','setup-server.cjs','config.cjs','schema-fresh.sql','schema-checks.sql','server.env.example')){Copy-Item -LiteralPath (Join-Path $root $name) -Destination $target -Recurse}
+$optional=Join-Path $target 'optional';New-Item -ItemType Directory -Path $optional | Out-Null
+Copy-Item -LiteralPath (Join-Path $root 'dependencies\tailscale.msi') -Destination $optional
 $cache=Join-Path $target 'app\.next\cache';New-Item -ItemType Directory -Path $cache -Force | Out-Null
 & icacls $cache /grant:r '*S-1-5-19:(OI)(CI)M' | Out-Null;if($LASTEXITCODE -ne 0){Fail 'Cache inaccessible.'}
 $cfg=Join-Path $private 'server.env'
@@ -114,7 +116,7 @@ Write-Host '[5/6] Sauvegarde quotidienne'
 $backup=Join-Path $private 'backups';New-Item -ItemType Directory -Path $backup | Out-Null;ACL $backup '*S-1-5-19:(OI)(CI)M'
 $settings=@{pgHome=$pgHome;pgPort=$pgPort;appPort=$appPort;httpsPort=$httpsPort;backup=$backup;lanAddresses=@($ips|ForEach-Object{"https://$($_):$httpsPort"});caThumbprint=$ca.Thumbprint}|ConvertTo-Json
 [IO.File]::WriteAllText((Join-Path $private 'installation.json'),$settings,$utf8)
-Task 'MonMagasinBackup' $node ('"'+(Join-Path $target 'windows\hybrid\backup.cjs')+'" "'+$private+'"') (New-ScheduledTaskTrigger -Daily -At 2am)
+Task 'MonMagasinBackup' $node ('"'+(Join-Path $target 'windows\hybrid\backup.cjs')+'" "'+$private+'"') (New-ScheduledTaskTrigger -Daily -At (Get-Date -Hour 2 -Minute 0 -Second 0))
 Start-ScheduledTask MonMagasinBackup
 $ready=$false;for($i=0;$i -lt 60;$i++){if(Get-ChildItem $backup -Filter '*.dump' -ErrorAction SilentlyContinue | Where-Object Length -gt 0){$ready=$true;break};Start-Sleep 1}
 if(!$ready){Fail 'Premiere sauvegarde non valide.'}
