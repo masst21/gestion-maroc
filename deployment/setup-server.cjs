@@ -55,7 +55,7 @@ async function main(){
  let input;
  if(process.argv[4]==='--input-stdin'&&!process.stdin.isTTY){
   // Automation: secrets supplied on stdin, never command-line arguments.
-  input=JSON.parse(fs.readFileSync(0,'utf8'));
+  input=JSON.parse(fs.readFileSync(0,'utf8').replace(/^\uFEFF/,''));
  }else{
   if(!process.stdin.isTTY)throw Error('Terminal interactif requis.');
   let mute=false;
