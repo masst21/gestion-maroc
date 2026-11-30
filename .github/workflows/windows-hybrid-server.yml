@@ -74,9 +74,21 @@ jobs:
           $r=Invoke-WebRequest "https://localhost:$($m.httpsPort)/login" -UseBasicParsing
           if($r.StatusCode -ne 200){throw 'TLS failed'}
           if(!(Get-ChildItem $m.backup -Filter '*.dump'|Where-Object Length -gt 0)){throw 'Backup missing'}
-          & powershell.exe -NoProfile -ExecutionPolicy Bypass -File candidate/windows/hybrid/Install-Hybrid.ps1 -InputFile $inputPath
-          if($LASTEXITCODE -eq 0){throw 'Duplicate installation not rejected'}
+          $manifestPath=Join-Path $env:ProgramData 'MonMagasinServer/installation.json'
+          $before=(Get-FileHash $manifestPath -Algorithm SHA256).Hash
+          $backupBefore=@(Get-ChildItem $m.backup -Filter '*.dump' | Where-Object Length -gt 0 | ForEach-Object { Get-FileHash $_.FullName -Algorithm SHA256 })
+          $duplicate=Start-Process -FilePath powershell.exe -ArgumentList @('-NoProfile','-ExecutionPolicy','Bypass','-File','candidate/windows/hybrid/Install-Hybrid.ps1','-InputFile',('"' + $inputPath + '"')) -Wait -PassThru -NoNewWindow -RedirectStandardOutput "$env:RUNNER_TEMP/duplicate.out" -RedirectStandardError "$env:RUNNER_TEMP/duplicate.err"
+          $message=(Get-Content "$env:RUNNER_TEMP/duplicate.err" -Raw) + (Get-Content "$env:RUNNER_TEMP/duplicate.out" -Raw)
+          if($duplicate.ExitCode -ne 1 -or $message -notmatch 'Installation ou donnees existantes detectees\. Aucun ecrasement\.'){throw 'Expected duplicate-install protection not confirmed'}
+          if((Get-FileHash $manifestPath -Algorithm SHA256).Hash -ne $before){throw 'Installation manifest changed'}
+          foreach($b in $backupBefore){if(!(Test-Path $b.Path) -or (Get-FileHash $b.Path -Algorithm SHA256).Hash -ne $b.Hash){throw 'Existing backup changed'}}
+          $r=Invoke-WebRequest "$u/api/login" -Method POST -Body $login -ContentType application/json -SessionVariable after -UseBasicParsing
+          if($r.StatusCode -ne 200){throw 'Existing admin login failed after duplicate attempt'}
+          $a=Invoke-RestMethod "$u/api/articles" -WebSession $after
+          if(@($a).Count -ne 0){throw 'Existing catalog changed'}
+          Write-Host 'Duplicate installation correctly rejected; existing installation and backups preserved.'
           Remove-Item $inputPath -Force
+          $global:LASTEXITCODE=0
       - name: Build graphical EXE
         shell: pwsh
         run: |
