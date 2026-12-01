@@ -26,7 +26,7 @@ Button 'Demarrer le serveur' 230 255 {Start-Service MonMagasinPostgreSQL;Start-S
 Button 'Arreter le serveur' 448 255 {if([Windows.Forms.MessageBox]::Show('Interrompre les postes clients ?','Confirmation','YesNo') -eq 'Yes'){Stop-ScheduledTask MonMagasinLAN;Stop-ScheduledTask MonMagasinServer}}
 Button 'Sauvegarder maintenant' 12 303 {Start-ScheduledTask MonMagasinBackup}
 Button 'Ouvrir Mon Magasin' 230 303 {Start-Process "http://127.0.0.1:$($m.appPort)/login"}
-Button 'Guide serveur' 448 303 {Start-Process (Join-Path $target 'app\public\guides\serveur-hybride.html')}
+Button 'Guide serveur' 448 303 {Start-Process "http://127.0.0.1:$($m.appPort)/guides/serveur-hybride.html"}
 Button 'Certificat et acces LAN' 12 351 {Start-Process explorer.exe (Join-Path $target 'Acces-LAN')}
 Button 'Installer Tailscale' 230 351 {
  if(Get-Service Tailscale -ErrorAction SilentlyContinue){[Windows.Forms.MessageBox]::Show('Tailscale est deja installe. Connectez-vous avec votre compte.')|Out-Null;return}
