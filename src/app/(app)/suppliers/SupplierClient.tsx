@@ -10,10 +10,10 @@ const emptyProfile={name:'',phone:'',ice:'',contactName:'',email:'',address:'',c
 const toDay=(s:string)=>s.slice(0,10);
 const units=(s:string)=>{const [whole,frac='']=s.split('.');return BigInt(whole)*BigInt(10000)+BigInt(frac.padEnd(4,'0').slice(0,4));};
 const invoiceRemaining=(i:Invoice)=>Math.max(0,Number(units(i.amount)-i.payments.reduce((n,p)=>n+units(p.amount),BigInt(0)))/10000);
-export default function SupplierClient({lang,canEdit,today}:{lang:'fr'|'ar';canEdit:boolean;today:string}){
+export default function SupplierClient({lang,canEdit,today,itemId}:{lang:'fr'|'ar';canEdit:boolean;today:string;itemId?:string}){
   const tr=(fr:string,ar:string)=>lang==='ar'?ar:fr;
   const [list,setList]=useState<Basic[]>([]);
-  const [selected,setSelected]=useState('');
+  const [selected,setSelected]=useState(itemId||'');
   const [detail,setDetail]=useState<Detail|null>(null);
   const [search,setSearch]=useState('');
   const [profile,setProfile]=useState(emptyProfile);

@@ -6,6 +6,7 @@ import { formatMad } from '@/lib/utils';
 import Link from 'next/link';
 import DashboardCharts from '@/components/DashboardCharts';
 import DailyWidget from '@/components/DailyWidget';
+import GlobalSearch from '@/components/GlobalSearch';
 
 export default async function DashboardPage() {
   const lang = cookies().get('lang')?.value === 'ar' ? 'ar' : 'fr';
@@ -87,6 +88,7 @@ export default async function DashboardPage() {
         </Link>
       </header>
 
+      <GlobalSearch lang={lang} role={user.role} />
       <DailyWidget lang={lang} />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-4 gap-3">

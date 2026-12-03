@@ -1,7 +1,7 @@
 name: Multibrand surveillance isolated validation
 on:
   push:
-    branches: [feature/surveillance-multimarque, feature/integrated-surveillance-installers]
+    branches: [feature/surveillance-multimarque, feature/integrated-surveillance-installers, feature/dashboard-global-search]
   workflow_dispatch:
 permissions:
   contents: read
@@ -76,3 +76,4 @@ jobs:
           done
           node tests/surveillance-api.test.mjs
           node tests/catalog-api.test.mjs
+          node tests/search-api.test.mjs

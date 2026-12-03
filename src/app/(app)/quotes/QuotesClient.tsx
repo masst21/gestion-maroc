@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { formatMad } from '@/lib/utils';
 
-export default function QuotesClient({ lang }: { lang: 'fr' | 'ar' }) {
+export default function QuotesClient({ lang,itemId }: { lang: 'fr' | 'ar'; itemId?:string }) {
   const tr = (fr: string, ar: string) => lang === 'ar' ? ar : fr;
   const [quotes, setQuotes] = useState<any[]>([]);
   const [clients, setClients] = useState<any[]>([]);
@@ -13,10 +13,10 @@ export default function QuotesClient({ lang }: { lang: 'fr' | 'ar' }) {
   const [selectedQuote, setSelectedQuote] = useState<any>(null);
 
   function load() {
-    fetch('/api/quotes').then(r => r.json()).then(setQuotes);
+    fetch('/api/quotes'+(itemId?'?id='+encodeURIComponent(itemId):'')).then(r=>r.ok?r.json():[]).then(data=>{setQuotes(data);if(itemId)setSelectedQuote(data[0]||null);});
     fetch('/api/clients').then(r => r.json()).then(setClients);
   }
-  useEffect(() => { load(); }, []);
+  useEffect(() => { load(); }, [itemId]);
 
   const calculateTotals = () => {
     let total = 0;
